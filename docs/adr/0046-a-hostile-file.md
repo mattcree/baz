@@ -1,6 +1,6 @@
-# ADR-0040: A hostile file — baz takes the bound it can take, and names the one it cannot
+# ADR-0046: A hostile file — baz takes the bound it can take, and names the one it cannot
 
-**Status**: accepted (2026-08-10) · answers `docs/WORK.md` item 1's *"whose bound"* · the containment is a new boundary around the decoder built in [ADR-0003](0003-stack.md)'s Symphonia and does not change any decision about *what* plays · reproducers in `crates/baz-core/tests/hostile_media.rs` and, as base64, in `docs/BACKLOG.md` (`fuzz/corpus/` is `.gitignore`d, which is §3's point)
+**Status**: accepted (2026-08-10) · **numbered ADR-0040 until 2026-12-14**, when the number it shared with [ADR-0040](0040-the-app-bar.md) was resolved: older commits and records that cite ADR-0040 about decoders, fuzzing or containment mean this ADR · answers `docs/WORK.md` item 1's *"whose bound"* · the containment is a new boundary around the decoder built in [ADR-0003](0003-stack.md)'s Symphonia and does not change any decision about *what* plays · reproducers in `crates/baz-core/tests/hostile_media.rs` and, as base64, in `docs/BACKLOG.md` (`fuzz/corpus/` is `.gitignore`d, which is §3's point)
 
 ## Context
 

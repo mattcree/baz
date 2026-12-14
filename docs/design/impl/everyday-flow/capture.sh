@@ -18,7 +18,7 @@
 #      the panel's own `Playlists` heading and level with `Esc closes`.
 #      That line is the "very minor tip at the very top" of the brief.
 #   4. The record's page, whose header carries `‹ Prev` / `Next ›`
-#      (ADR-0022's comparison debt, paid by doc 11 P3) — the shipped depth
+#      (ADR-0033's comparison debt, paid by doc 11 P3) — the shipped depth
 #      affordance §3 diagnoses against.
 #
 # Build the binary **inside the toolbox** (a host-built release binary links

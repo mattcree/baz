@@ -440,7 +440,7 @@ against `main` at `e8dd2a2` — proved the version job and every ordinary CI job
 but the reusable CI workflow inherited the caller's `workflow_dispatch` event.
 That accidentally included the scheduled/manual discovery-fuzz job in a
 release rehearsal. A known Symphonia panic keeps `playback_decode` red under
-libFuzzer even though baz contains it in normal builds (ADR-0040), so `gate`
+libFuzzer even though baz contains it in normal builds (ADR-0046), so `gate`
 failed and the artifact matrix never started.
 
 The trigger policy is now explicit. Weekly CI and a direct manual dispatch of

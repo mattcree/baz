@@ -1,6 +1,6 @@
 # ADR-0040: The app bar — the window's chrome is baz's, and it holds what is true in every place
 
-**Status**: accepted (2026-08-10), **with one field not yet flipped** (§6) · **amends [ADR-0022](0022-places-and-nothing-else.md)'s foundational sentence for the third time**, after [ADR-0030](0030-the-returns-lane-and-the-home-band.md)'s lane · **reverses [ADR-0028](0028-density-detents.md)'s amendment §3** on where the density marks stand, and keeps its §2 · **empties the strip charter in [ADR-0026](0026-iconography-and-the-strip-budget.md) §3** of two tenants and re-derives its budget · frames in `docs/design/impl/app-bar/`
+**Status**: accepted (2026-08-10), **with one field not yet flipped** (§6) · **amends [ADR-0033](0033-places-and-nothing-else.md)'s foundational sentence for the third time**, after [ADR-0030](0030-the-returns-lane-and-the-home-band.md)'s lane · **reverses [ADR-0028](0028-density-detents.md)'s amendment §3** on where the density marks stand, and keeps its §2 · **empties the strip charter in [ADR-0026](0026-iconography-and-the-strip-budget.md) §3** of two tenants and re-derives its budget · frames in `docs/design/impl/app-bar/`
 
 > ## Amendment (2026-08-14) — resident chrome has its own compact edge
 >
@@ -106,7 +106,7 @@
 >   looked like a rule and it was a coincidence, and a future reader who
 >   "restores" it will undo this.
 > - **the wall's scrollbar**, `W − 4 … W`. It is deliberately drawn *outside*
->   the gutter, in the 4 px of it that never held ink (ADR-0022, `views/shelf`);
+>   the gutter, in the 4 px of it that never held ink (ADR-0033, `views/shelf`);
 >   it is the one thing L1 exempts, and hanging app furniture from it would put
 >   the gear 36 px outboard of the whole window.
 >
@@ -489,7 +489,7 @@ and therefore draws no title bar in either build, so they show the *end state's*
 arithmetic rather than today's; that is stated in the study's README rather
 than left for a reader to discover.
 
-**ADR-0022's foundational sentence gains a fourth clause**, and it is now:
+**ADR-0033's foundational sentence gains a fourth clause**, and it is now:
 
 > The window holds one place at a time, with **the app bar across the top of
 > every one of them**, the returns lane to its left in every place but

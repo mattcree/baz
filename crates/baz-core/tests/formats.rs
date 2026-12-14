@@ -76,7 +76,7 @@ fn every_claimed_extension_decodes_to_audio() {
     // 2026-08-18 and the two Ogg spellings.
     //
     // **`.aac` is deliberately absent.** Raw ADTS needs `AdtsReader`, which
-    // `playback::source`'s probe removed on fuzzing evidence (ADR-0040 §2.5).
+    // `playback::source`'s probe removed on fuzzing evidence (ADR-0046 §2.5).
     // It was briefly added here while broadening the list and this test is
     // what caught it — `aac_is_absent…` below now pins the refusal.
     let cases: [(&str, &[&str]); 3] = [
@@ -140,7 +140,7 @@ fn opus_is_absent_from_the_scanner_because_nothing_can_decode_it() {
 /// it. What is missing is the raw-ADTS *demuxer*, which `playback::source`'s
 /// probe removes because a fuzz sweep produced 650 crash artifacts and every
 /// one of them was that reader firing on bytes under some other file's name
-/// (ADR-0040 §2.5). Listing `.aac` would mean putting it back.
+/// (ADR-0046 §2.5). Listing `.aac` would mean putting it back.
 #[test]
 fn aac_is_absent_because_its_demuxer_is_the_one_the_fuzzer_condemned() {
     assert!(

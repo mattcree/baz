@@ -1,6 +1,6 @@
 # The settings steppers ride the transport's ink ladder
 
-**2026-08-17.** Backlog: *The settings steppers' marks do not ride the
+**2026-08-17.** Backlog (now `docs/archive/backlog-closed-entries.md`): *The settings steppers' marks do not ride the
 transport's hover tween.*
 
 Doc 10 §7 step 6 swapped the steppers' font `−`/`+` for the drawn glyph pair —

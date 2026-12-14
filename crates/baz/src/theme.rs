@@ -2971,7 +2971,7 @@ pub const BAR_ZONE_LEAD: f32 = GAP_MD;
 ///
 /// The three lanes were re-argued before the band was: the continuation line
 /// (`then 2 albums · 1:58:00 left`) **earns its lane and keeps it**, because
-/// ADR-0022 made the queue a place — reading what is next used to cost a
+/// ADR-0033 made the queue a place — reading what is next used to cost a
 /// popover that reflowed nothing and now costs leaving the wall, so the ambient
 /// line is the only free reading of the queue baz has, and it got *more*
 /// valuable at exactly the moment the bar got shorter.
@@ -5309,7 +5309,7 @@ pub const SETTINGS_CONTENT_MAX: f32 = 880.0;
 /// gets whatever there is, because a stepper row that will not fit is worse
 /// than a long one. It was spelled `PANEL_W − 2 × GAP_XL` — the album
 /// inspector's content lane — back when there was an inspector to borrow a
-/// number from. ADR-0022 deleted the column; the floor is stated directly
+/// number from. ADR-0033 deleted the column; the floor is stated directly
 /// rather than left pointing at a surface that no longer exists.
 pub const SETTINGS_CONTENT_MIN: f32 = 292.0;
 
@@ -6059,7 +6059,7 @@ mod tests {
         const { assert!(NEEDLE_HIT == GAP_MD) }
         // **And there is nothing left above the bar to be pushed by.** The
         // queue popover's arrival was the one transition that flew over it;
-        // ADR-0022 made the queue a place, so a navigation is a hard cut and
+        // ADR-0033 made the queue a place, so a navigation is a hard cut and
         // nothing floats.
     }
 
@@ -6696,7 +6696,7 @@ mod tests {
     ///
     /// **The inspector is gone from the sweep**, and that is the finding rather
     /// than a simplification: it used to run over `[0, PANEL_W]` because a
-    /// press could take 340 px off the wall, and ADR-0022 left the wall's width
+    /// press could take 340 px off the wall, and ADR-0033 left the wall's width
     /// a function of the window and the index rail's lane. The band is the same
     /// band; it is now reached only by dragging the window's edge.
     #[test]
@@ -6722,7 +6722,7 @@ mod tests {
             let window = window as f32;
             for density in Density::ALL {
                 // What the wall really measures: the window, less the index
-                // rail's lane, and nothing else (ADR-0017 step 8, ADR-0022).
+                // rail's lane, and nothing else (ADR-0017 step 8, ADR-0033).
                 let hang = Grid::new((window - INDEX_LANE_W).max(0.0), density);
                 assert!(hang.columns >= 1, "the grid collapsed at {window} px");
                 assert!(
@@ -8819,7 +8819,7 @@ mod tests {
             "the index rail no longer hangs from HANG"
         );
         // **The wall's bar does not compete with the rail** (the owner's
-        // decision, 2026-08-09, rewriting ADR-0022's two-vertical-strips
+        // decision, 2026-08-09, rewriting ADR-0033's two-vertical-strips
         // entry). The wall draws a bar now, and what this holds down is that it
         // stays the lesser of the two marks against that edge: narrower than
         // every list's, and far narrower than the rail's ink. Asserted as
@@ -9116,7 +9116,7 @@ mod tests {
     /// 920, 924, 925, 941 — where two are a composition and four are a leak. In
     /// both cases the extra edges came from one thing: a *row's own horizontal
     /// padding*, applied inside a surface that had already stated its lane.
-    /// Both surfaces are **places** now (ADR-0022) and both kept the fix, which
+    /// Both surfaces are **places** now (ADR-0033) and both kept the fix, which
     /// is the point of pinning it as a literal rather than as a count.
     ///
     /// So what is pinned here is that no list row inside a place carries a
@@ -9184,7 +9184,7 @@ mod tests {
     ///
     /// `INSPECTOR_SLEEVE` 120 held the sleeve down because the panel's sleeve
     /// was **a second, larger copy of a work already on the wall 24 px to the
-    /// left**. ADR-0022 replaced the column with a place, so the wall is not on
+    /// left**. ADR-0033 replaced the column with a place, so the wall is not on
     /// screen and there is no other copy: the record *is* the subject, and the
     /// record's page declares the work first the way the wall does, saying by
     /// how much (law L6's own escape clause, and the wall is the precedent).

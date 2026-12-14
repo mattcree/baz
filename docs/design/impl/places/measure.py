@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The composition laws, measured off the frames ADR-0022 ships.
+"""The composition laws, measured off the frames ADR-0033 ships.
 
 Uses the rulers committed at `docs/design/composition/tools/`. Four tables:
 

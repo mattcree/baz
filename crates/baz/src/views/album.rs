@@ -14,7 +14,7 @@
 //!
 //! # It is a place now, and that is a re-lay rather than a re-parent
 //!
-//! This was `side_panel.rs`, a 340 px column beside the shelf. ADR-0022 removed
+//! This was `side_panel.rs`, a 340 px column beside the shelf. ADR-0033 removed
 //! every side surface baz had, and the album's content is the half of the
 //! inspector worth keeping — so it is here, and it is **laid out again** rather
 //! than stretched. A 340 px column and a 1200 px page are not the same

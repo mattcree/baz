@@ -612,7 +612,7 @@ pub(crate) fn identity_block(identity: Identity<'_>) -> Element<'_, Message> {
 /// It is the switch that turns the picture light on — the one control in the
 /// product that *creates* playback truth — which is why it is allowed the
 /// colour and why there is at most one of it on screen. It takes the sleeve's
-/// whole width and stands directly under it, which since ADR-0022 makes the
+/// whole width and stands directly under it, which since ADR-0033 makes the
 /// press that replaced the wall's double-click a 320 × 32 target in a fixed
 /// place rather than a 400 ms timing gesture.
 pub(crate) fn commitment(

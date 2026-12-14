@@ -1,6 +1,6 @@
-# ADR-0022: Places, and nothing else — removing every side surface
+# ADR-0033: Places, and nothing else — removing every side surface
 
-**Status**: accepted (2026-08-08), **interaction amended 2026-08-12** · **supersedes the surface model of
+**Status**: accepted (2026-08-08), **interaction amended 2026-08-12** · **numbered ADR-0022 until 2026-12-14**, when the number it shared with [ADR-0022](0022-library-roots-and-refresh.md) was resolved: older commits and records that cite ADR-0022 about places, side surfaces or the interaction amendment mean this ADR · **supersedes the surface model of
 [ADR-0016](0016-places-inspector-popover-bar.md)** (its inspector, its popover
 and the four-kinds rule; its queue vocabulary and its `Esc` layering survive
 re-stated) · spends the deferral [ADR-0017](0017-design-direction.md) costed as

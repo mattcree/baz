@@ -80,7 +80,7 @@ symphonia = { version = "0.5", default-features = false, features = ["wav", "pcm
 # raw-ADTS demuxer, which baz never wants: `.aac` is not an `AUDIO_EXTENSIONS`
 # member, so in production that reader only ever fires on a file that is not
 # what its name says — and it is where every panic the fuzz sweep found lived
-# (ADR-0040 §2.5). Version must track `symphonia` above; Cargo.lock unifies
+# (ADR-0046 §2.5). Version must track `symphonia` above; Cargo.lock unifies
 # them.
 symphonia-metadata = { version = "0.5", default-features = false }  # ID3v2 reader for baz's own probe (MPL-2.0)
 tokio = { version = "1", features = ["rt"] }  # async runtime for the iced shell only (MIT)

@@ -1216,7 +1216,7 @@ pub(crate) mod tests {
         // place is ever set: the floor of `views::settings`'s clamp, less the
         // scrollbar lane the list keeps clear. It read `PANEL_W − 2 × GAP_XL`
         // when the settings were a panel in the rail and the floor was the
-        // inspector's content lane; ADR-0022 deleted the column and
+        // inspector's content lane; ADR-0033 deleted the column and
         // `SETTINGS_CONTENT_MIN` states the same number directly.
         let content_w = theme::SETTINGS_CONTENT_MIN - theme::SCROLLBAR_LANE;
         let lines = theme::SETTING_NOTE_H / (theme::SIZE_META * theme::LEADING_META);

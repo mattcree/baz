@@ -522,7 +522,7 @@
 2026-08-12, 2026-08-14) · extracts the decisions of
 [`docs/design/13-everyday-flow.md`](../design/13-everyday-flow.md) §2, §3,
 §5 and §7 · **supersedes the product's no-resident-side-surfaces
-entry and `11-jobs-era-critique.md` P10** · **restates ADR-0022's
+entry and `11-jobs-era-critique.md` P10** · **restates ADR-0033's
 one-place-at-a-time sentence** · **removes the playlist panel's strip door**
 (the panel itself stays — see the amendment) · gives ADR-0023 §6's unbuilt
 queue snapshot a surface · adds one resident surface, five tokens, two
@@ -562,7 +562,7 @@ mostly about responsiveness and a nice aesthetic"*. §4 is the
 responsiveness contract and it is stated in arithmetic rather than in
 intent.
 
-**ADR-0022's foundational sentence changes**, and that is the largest thing
+**ADR-0033's foundational sentence changes**, and that is the largest thing
 in this record:
 
 > **The window holds one place at a time, with the returns lane to its left

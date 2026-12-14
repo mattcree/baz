@@ -58,7 +58,7 @@
 > held together. §3a is the new decision; §3 is unchanged except that its
 > instrument register now defaults to off.
 
-**Status**: proposed (2026-08-09), **amended 2026-08-09 (§3a: the spectrum analyser, promoted)**, **amended 2026-08-10 (§8: the queue merged in, and the bar's door removed)** · extracts the decisions of `docs/design/12-now-playing-and-kiosk.md` · **amends [ADR-0020](0020-motion.md)** (adds §7, user-started ambient content) · **amends [ADR-0015](0015-replaygain-analysis.md) §3** (its reversal clause is triggered and re-decided) · **amends [ADR-0022](0022-places-and-nothing-else.md)** (`Place::Queue` is deleted; the model loses a member and gains nothing) · **spends [ADR-0034](0034-the-run-and-its-list.md)** (the merged surface's head is that record's `Origin`) · rewrites four the product's standing rules entries on the owner's decision
+**Status**: proposed (2026-08-09), **amended 2026-08-09 (§3a: the spectrum analyser, promoted)**, **amended 2026-08-10 (§8: the queue merged in, and the bar's door removed)** · extracts the decisions of `docs/design/12-now-playing-and-kiosk.md` · **amends [ADR-0020](0020-motion.md)** (adds §7, user-started ambient content) · **amends [ADR-0015](0015-replaygain-analysis.md) §3** (its reversal clause is triggered and re-decided) · **amends [ADR-0033](0033-places-and-nothing-else.md)** (`Place::Queue` is deleted; the model loses a member and gains nothing) · **spends [ADR-0034](0034-the-run-and-its-list.md)** (the merged surface's head is that record's `Origin`) · rewrites four the product's standing rules entries on the owner's decision
 
 ## Context
 
@@ -306,7 +306,7 @@ truth, the release year, the queue's provenance.
 
 **On the engagement-stats entry**: *"Played N times since YYYY"* is not near the
 line — it is **the permitted item, verbatim**, and it lost its home when
-ADR-0022 deleted the inspector. Refused and kept refused: `listened_ms` as a
+ADR-0033 deleted the inspector. Refused and kept refused: `listened_ms` as a
 total, any cross-track aggregation, and any sentence with an opinion about the
 listener. *History records; it never performs.*
 

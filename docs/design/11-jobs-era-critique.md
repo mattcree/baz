@@ -231,7 +231,7 @@ Jobs-era Apple itself usually managed; iTunes 4 gave your library a table.
 **[credit — see-and-point]** The index rail is the era's alphabet index done
 one better: it *names the shelf it will take you to* (`T`, `1974`, `Never
 played`) and magnifies under the pointer as pure function of position, no
-clock, no tween. Losing the wall's scrollbar for it (ADR-0022) trades a
+clock, no tween. Losing the wall's scrollbar for it (ADR-0033) trades a
 convention for a strictly richer statement of the same fact — the era would
 have blinked at a missing scrollbar and then conceded the rail says more.
 Sonos's most-quoted regression was losing jump-to-letter (`03` §4.5); baz's
@@ -240,11 +240,11 @@ answer is structural.
 **[attack — direct manipulation / the removed double-click]** Playing a
 record from the wall — the product's *"one gesture to music"* pillar, the
 single most frequent intent in the product — now takes two presses across a
-full navigation: open the page, find `Play album`, press it. ADR-0022 states
+full navigation: open the page, find `Play album`, press it. ADR-0033 states
 the loss with complete honesty: *"The friction budget's intent → sound = 1
 click is **not met from the wall** and this ADR does not pretend otherwise."*
 By iTunes' bedrock — double-click anything, hear it — this is a regression on
-the product's own home surface. Steelmanned (ADR-0022 "Deliberately not
+the product's own home surface. Steelmanned (ADR-0033 "Deliberately not
 done"): the candidates it refused are genuinely refused elsewhere — a bare
 `Enter` is keyboard-only (the product's standing rules, accessibility), a play glyph on hover is
 a mark on a sleeve (the product's standing rules, artwork) — and the double-click died
@@ -279,7 +279,7 @@ every unexplained word.
 The mandate's first named angle: the places model's round-trips against the
 iTunes lesson.
 
-**Steelman first, at full strength.** ADR-0022 is the best-argued document in
+**Steelman first, at full strength.** ADR-0033 is the best-argued document in
 the corpus. The same owner rejected resident side surfaces twice, in plain
 words. The 340 px column the prior art defended was measured into
 indefensibility — a sleeve at 93.6 % of the panel's ink, the album's own name
@@ -297,7 +297,7 @@ answer at small scale. When a prior (sixteen products) and an observation
 **[attack — the iTunes lesson, priced honestly]** What the places model
 cannot express is **simultaneity**, and the era's verdict is that a music
 library tool is *built* on simultaneity: source list, library and detail
-visible at once, the library as ground. ADR-0022 concedes the costs one by
+visible at once, the library as ground. ADR-0033 concedes the costs one by
 one — *"Comparing two records is a round trip… the single biggest thing this
 costs"* (W15, named as Marta's actual loop, supported by no music player and
 formerly by baz); knowing what is queued costs the wall; drag targets cannot
@@ -387,7 +387,7 @@ reserved slots: the refusals ban controls whose *only* affordance is hover,
 and each of these has a non-hover route (menu, and removal-by-playing-out).
 The reserved slot means no layout shift. Era Apple mostly drew controls at
 rest, but a column of twelve permanent crosses down a list of what you are
-about to hear is, as ADR-0022 puts it, "a column of invitations to destroy
+about to hear is, as ADR-0033 puts it, "a column of invitations to destroy
 something". This is defensible; noted, not proposed against.
 
 ### 2.5 Playlists — `impl/playlists/02–08`, the panel and the picker
@@ -493,7 +493,7 @@ scientific honesty the era's marketing sometimes lacked.
 
 **[credit — language]** `Queue` as a labelled word-door with the count in a
 reserved slot; the now-playing text as the labelled door to the sounding
-record (W12, band A, unowned for months, closed by ADR-0022 §"Getting back");
+record (W12, band A, unowned for months, closed by ADR-0033 §"Getting back");
 `Nothing playing` at rest. All plain, all nameable by a first-timer.
 
 **[observation]** The needle at 2 px flush on the window's bottom edge is the
@@ -624,7 +624,7 @@ every one of them.
 - **No back stack; `Esc` is total.** Album → Queue → `Esc` lands on the
   Library, not the album. This looks like a consistency defect and is
   actually the iPod's Menu button: *up*, always, never *back along my path*.
-  One meaning per gesture beats path-memory. ADR-0022's refusal of a history
+  One meaning per gesture beats path-memory. ADR-0033's refusal of a history
   stack survives era scrutiny.
 - **The one-window model itself** — see §5 P10.
 - **Type-anywhere despite `03` R8's warning.** The resolution shipped (bare
@@ -750,7 +750,7 @@ adjudicates.
 
 - **Principle**: the iTunes lesson's minimum viable form under a one-place
   model; user control (the collection reachable from its detail).
-- **Existing rationale, steelmanned**: ADR-0022 lists W15's round trip as the
+- **Existing rationale, steelmanned**: ADR-0033 lists W15's round trip as the
   decision's single biggest cost, takes it knowingly, and ships real
   mitigations (wall state preserved; last-opened marked; `Esc` one press).
   "Deliberately not done" lists a shelf strip beside the page — a side
@@ -773,7 +773,7 @@ adjudicates.
 - **Cost**: one message, two header words, the wall's neighbour computation
   (exists — the arrangement is in memory). No new surface.
 - **Refusals/ADR impact**: none. Implements doc 07 §3.2 as written;
-  ADR-0022's "no side surfaces" untouched (nothing resident, nothing beside
+  ADR-0033's "no side surfaces" untouched (nothing resident, nothing beside
   the page).
 
 > **Shipped** (2026-08-09), **and withdrawn by the owner the same day.**
@@ -935,12 +935,12 @@ adjudicates.
 ### P7 — One gesture to sound from the wall · **present-to-owner**
 
 - **Principle**: direct manipulation; the product's own friction budget
-  (*intent → sound = 1 press*), which ADR-0022 states is unmet from the wall.
+  (*intent → sound = 1 press*), which ADR-0033 states is unmet from the wall.
 - **Existing rationale, steelmanned — and it is strong**: the double-click
   died structurally (the first press navigates; no tile remains for the
   second); the refused candidates (`Enter` = keyboard-only; hover-play = a
   mark on a sleeve) are refused by entries this report does not contest;
-  ADR-0022 points any return at the shift-click stack, "a queueing gesture
+  ADR-0033 points any return at the shift-click stack, "a queueing gesture
   rather than a second meaning for a press"; and the iPod's own answer
   (§1.3) was navigate-then-play — two presses of one uniform primitive, and
   nobody minded. `Play album` is a fixed 320×32 target where the old gesture
@@ -950,7 +950,7 @@ adjudicates.
   (double-click = play) governed the era's *library-on-a-desktop*, which is
   what baz is. The wall is the product's home; its most frequent intent
   should not be its only two-press intent. And a fourth candidate exists that
-  ADR-0022 never lists — one with era pedigree (the Finder's own
+  ADR-0033 never lists — one with era pedigree (the Finder's own
   single-click-selects / double-click-opens):
   **first press opens the album place exactly as today; a second press
   arriving within the double-click window is received by the album place as
@@ -963,13 +963,13 @@ adjudicates.
   hair of cleverness in a product that hates cleverness, which is exactly why
   this is presented rather than adopted.
 - **Alternatives if refused**: accept the two-press state permanently and
-  record it in the product's standing rules (elevating ADR-0022's honest admission into a
+  record it in the product's standing rules (elevating ADR-0033's honest admission into a
   standing entry with its argument — the budget line then stops being "not
   met" and becomes "re-priced"); or spend the shift-click stack as the
   one-press *sound-later* and leave sound-now at two.
 - **Cost**: small mechanically; nonzero conceptually (a press whose meaning
   depends on arrival time is a micro-mode).
-- **Refusals/ADR impact**: touches ADR-0022's "Deliberately not done —
+- **Refusals/ADR impact**: touches ADR-0033's "Deliberately not done —
   restoring one-click-to-sound"; contradicts no the product's standing rules entry (nothing
   drawn on sleeves, nothing keyboard-only, no reflow).
 
@@ -1077,7 +1077,7 @@ adjudicates.
 - **Principle it would serve**: the iTunes lesson (§1.4) — simultaneity,
   spatial permanence, drag targets always on screen.
 - **Why this report — the era's own advocate — rejects it**: (1) The owner
-  rejected resident side surfaces twice in plain words, and ADR-0022's
+  rejected resident side surfaces twice in plain words, and ADR-0033's
   epistemology is correct: a direct observation of *this* user beats a prior
   about users in general, and beats it harder the second time. (2) The era is
   not univocal: against iTunes stands the iPod and the 2007 iPhone — one
@@ -1096,7 +1096,7 @@ adjudicates.
   compare-two-releases) grows despite P3 — if the owner finds himself
   round-tripping daily — the evidence base shifts, and `03` §7.2(5)'s
   Lightroom Filmstrip (a *bottom* strip inside the Album place, not a side
-  surface) is the re-proposal that meets ADR-0022's argument on its own
+  surface) is the re-proposal that meets ADR-0033's argument on its own
   terms. Recorded so the door has a name.
 
 ### P11 — A macOS menu bar, when macOS ships · **present-to-owner** (future)
@@ -1229,6 +1229,6 @@ to the sentence are flagged below rather than silently kept.
   <https://panic.com/extras/audionstory/>.
 
 **This repo.** the product's standing rules; ADR-0014, -0016, -0017, -0020, -0021,
--0022 (places), -0023, -0024, -0025, -0026; `docs/design/01–10`;
+-0023, -0024, -0025, -0026, -0033 (places); `docs/design/01–10`;
 `.interface-design/system.md`; captures in `docs/design/impl/` as cited
 inline; fresh renders and the isolation receipt in §0.

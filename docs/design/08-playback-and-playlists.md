@@ -13,7 +13,7 @@
 > labelled Play controls remain direct. The queue/playback model below is
 > unchanged; statements that tile clicks navigate or row single-clicks play
 > describe the implementation studied on 2026-08-09 and are historical after
-> ADR-0022's interaction amendment.
+> ADR-0033's interaction amendment.
 
 > The owner's questions, in full, because the whole document is an answer to
 > them:
@@ -55,7 +55,7 @@
 2. **The friction budget.** *Intent → sound in one press from anywhere sound
    can be meant; add-to-playlist in two gestures or fewer.* Stated in §7 and
    checked flow by flow, including the flows that miss it.
-3. **The places model** (ADR-0022): one place at a time, the bar in every one
+3. **The places model** (ADR-0033): one place at a time, the bar in every one
    of them, nothing else on screen. A playlist surface has to earn its place in
    that model, not beside it.
 4. **The prior-art evidence** (`03-interface-prior-art.md`): twenty-one
@@ -426,7 +426,7 @@ The summary stays MusicBee's remaining-time reading (`3 of 12 · 38:12 left`),
 and the bar's ambient continuation (`then 2 albums · 1:58:00 left`,
 `player.rs:1680–1710`) keeps stating the tail without costing the wall —
 which is what makes a queue place you rarely visit an acceptable home for
-queue *editing* (ADR-0022's own bargain).
+queue *editing* (ADR-0033's own bargain).
 
 ### 3.5 What this adds to the surfaces, and what it does not
 
@@ -754,7 +754,7 @@ it should be really easy to drag a song into a playlist."* Under the ledger's
 own editing rule that entry can only be amended by an ADR that beats its
 argument — so here is its argument, engaged:
 
-The rail was deleted for five findings (`01` §1.3, ADR-0022's table): three
+The rail was deleted for five findings (`01` §1.3, ADR-0033's table): three
 unrelated tenants in one slot; a dismissal model needing a paragraph; the
 wrong tenant paying the width; a reflow that broke the double-click; a
 paragraph of arbitration state. **The playlist panel has none of these by
@@ -773,17 +773,17 @@ construction, and one thing no place can have:**
    Dismissal is the places model's own pair — `Esc`, or the door again — not
    a paragraph.
 3. **It exists for the one thing places cannot do: simultaneity.**
-   ADR-0022's "what is unreachable" list is honest that a place model cannot
+   ADR-0033's "what is unreachable" list is honest that a place model cannot
    show two things at once. Every act in §5.2 except add survives that fine —
    but **collecting is inherently two-surface work**: the source (wall, page,
    queue) and the destination (the playlist) must both be on screen for a
    drag to mean anything, and for a session of many adds not to cost a
    round-trip per track. The panel is not the album column returning; the
    album column *displayed* a thing you pointed at (a reading, which a place
-   does better — ADR-0022 proved it), where the panel *receives* things
+   does better — ADR-0033 proved it), where the panel *receives* things
    (a target, which a place cannot be, because navigating to it empties your
    hands).
-4. **It overlays; it does not re-hang.** ADR-0022 bought "no press anywhere
+4. **It overlays; it does not re-hang.** ADR-0033 bought "no press anywhere
    re-hangs the collection" and deleted the grid-hold machinery that made
    reflow survivable. The panel therefore floats over the wall's right edge
    (width ≈ `PANEL_W`'s old 340, the one dimension of the rail nobody
@@ -821,7 +821,7 @@ the record is appended. Two gestures, no modifier, no drag — the budget met
 with the toolkit baz has today. A track row's reserved-slot `+` (the queue
 ✕'s exact anatomy: `STEPPER_HIT`, slot always reserved, control on hover)
 does the same for one track — and because hover-revealed controls need a
-second route (the product's standing rule; ADR-0022 held the queue ✕ to this), the
+second route (the product's standing rule; ADR-0033 held the queue ✕ to this), the
 track's second route is layer 2's open target, and until layer 2 ships the
 `+` is drawn **at rest, not on hover**, on every track row of a page the
 panel is open beside. A quiet mark that appears only while the user is

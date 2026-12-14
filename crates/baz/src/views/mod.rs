@@ -41,7 +41,7 @@
 //!
 //! # There is one kind of surface now, and a bar
 //!
-//! ADR-0016 had four kinds — place, inspector, popover, bar. ADR-0022 deleted
+//! ADR-0016 had four kinds — place, inspector, popover, bar. ADR-0033 deleted
 //! two of them: **every surface here except [`bottom_bar`] is a place, or part
 //! of one**. [`top_bar`] and [`shelf`] compose the Library; [`album`],
 //! [`queue`] and [`settings`] are three more. Places fill the window and

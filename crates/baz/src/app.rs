@@ -1625,7 +1625,7 @@ pub(crate) struct App {
     last_interaction: Instant,
     first_frame_logged: bool,
     screen: Screen,
-    /// Which place the window is showing — and, since ADR-0022, the whole of
+    /// Which place the window is showing — and, since ADR-0033, the whole of
     /// what is on screen above the bar ([`crate::place`]).
     ///
     /// It sits beside `screen` rather than inside it because the two answer
@@ -7391,7 +7391,7 @@ impl App {
     ///
     /// Shorter than it has ever been, because there are fewer layers than there
     /// have ever been. ADR-0016 had a popover over an inspector over a place and
-    /// spent one rule on each; ADR-0022 left one kind of surface, so the key's
+    /// spent one rule on each; ADR-0033 left one kind of surface, so the key's
     /// whole first question is *am I at home*:
     ///
     /// 1. **The context menu**, when one stands (doc 09 §5.2): it opens at
@@ -8720,7 +8720,7 @@ impl App {
     /// **One place at a time, and nothing over it.** The four are alternatives
     /// in one `match`, which is what "places replace each other" means in code;
     /// there is no second layer to compose, no width to arbitrate and no
-    /// stacking order, which is the whole of what ADR-0022 bought. The
+    /// stacking order, which is the whole of what ADR-0033 bought. The
     /// Library's own state is not touched by the swap, so coming back restores
     /// the scroll, the query and the arrangement exactly.
     ///
@@ -10476,7 +10476,7 @@ mod tests {
     }
 
     /// **A place costs the wall no width at all**, which is the whole
-    /// difference between a place and a panel — and, after ADR-0022, the whole
+    /// difference between a place and a panel — and, after ADR-0033, the whole
     /// of what is left to assert about the wall's geometry.
     ///
     /// The rail took a 340 px bite out of the grid every time somebody pointed
@@ -10518,7 +10518,7 @@ mod tests {
     /// Four members, one on screen, and the transitions between them are pure:
     /// nothing about the wall's scroll, query or arrangement is reachable from
     /// [`Place`], which is what makes coming back free and what makes the round
-    /// trip a page costs affordable at all (ADR-0022).
+    /// trip a page costs affordable at all (ADR-0033).
     #[test]
     fn navigating_between_places_costs_the_library_nothing() {
         let place = Place::default();
@@ -10618,7 +10618,7 @@ mod tests {
     /// **There are no exceptions left.** There used to be exactly one —
     /// <kbd>Ctrl</kbd>+<kbd>B</kbd>, which *hid* the right-hand column while
     /// the inspector's ✕ *closed* it, two intentions with one control between
-    /// them — and ADR-0022 deleted the column, the key and the exception
+    /// them — and ADR-0033 deleted the column, the key and the exception
     /// together. Every binding baz has now points at a word or a glyph you can
     /// see.
     ///
@@ -12183,7 +12183,7 @@ mod tests {
 
     /// **Escape leaves the place first, and everything else is the Library's.**
     ///
-    /// The rule ADR-0022 shortened. There used to be a popover over an
+    /// The rule ADR-0033 shortened. There used to be a popover over an
     /// inspector over a place, and one `if` per layer; there is one kind of
     /// surface now, so the key's whole first question is *am I at home* —
     /// asserted here over [`Place`] itself, which is where the arbitration that
@@ -12256,7 +12256,7 @@ mod tests {
     /// play" at the bottom of it. `shelf::GridHold` was the fix: pin the width
     /// in force for the length of the gesture.
     ///
-    /// ADR-0022 deleted the reflow cause. Its 2026-08-12 amendment restores
+    /// ADR-0033 deleted the reflow cause. Its 2026-08-12 amendment restores
     /// double-click as one content grammar over a wall whose width is now a
     /// function of the window alone. What is pinned here is that the first
     /// press only selects, the second activates the record, and neither state

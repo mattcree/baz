@@ -517,7 +517,7 @@ aimable rather than merely present.
 | ADDED / PLAYED | The recency scale between the newest and oldest bucket | **Keep.** An ordered, enumerable scale (≤ ~50 entries at a 40-year ledger); when it elides, a `·` between `1 year ago` and `5 years ago` is *interpolable*, which is what makes an elided ordered scale still aimable. |
 | GENRE | ~~The names present~~ → **the initials of the names present**, on the `A`–`Z` frame, `No genre` as an occupied-only anonymous bucket | **Keep, with the vocabulary changed.** Names failed the guessability test outright: nobody can guess which of `Ambient · Jazz · Zeuhl` a library holds, and an elided run of dots between arbitrary words cannot be aimed at. Spellings live in an alphabet everyone knows; a letter jumps to the first genre spelled with it (`rail::genre`). |
 
-**Rejected: dropping the rail for GENRE** (or any key). ADR-0022 deleted the
+**Rejected: dropping the rail for GENRE** (or any key). ADR-0033 deleted the
 wall's scrollbar *because* the rail does every job a bar does and one more; a
 rail-less arrangement would be the one wall in baz with no position, no jump
 and no scroll affordance at all, and the lane's return to the wall would make
@@ -843,5 +843,5 @@ the product has a visible, pointer-reachable control.**
   mitigation; AccessKit as the named fix; no further drift away from a tree.
 - **The refusals ledger becomes a standing document with an editing rule**, and
   it immediately answers ADR-0016's open decision.
-- **`docs/NEXT-STEPS.md` and `docs/BACKLOG.md` are superseded for UI work** by
+- **`docs/archive/NEXT-STEPS.md` and `docs/BACKLOG.md` are superseded for UI work** by
   §7's sequence. Engine and library work continues to be ordered by them.

@@ -29,42 +29,31 @@
   packages.
 
 See `docs/DEVELOPMENT.md` for device tests, headless rendering, diagnostics,
-and exclusive-output commands.
+and exclusive-output commands. UI work is verified by launching the app, and
+by the headless render harness in its *Headless UI verification* section,
+which redirects the XDG directories so a run never touches the real library.
 
-## Resuming the backlog after a context reset
+## Working on an item
 
-The owner's phrase **“let's work through the backlog”** (or an unambiguous
-equivalent) is sufficient instruction to begin implementation. Do not ask him
-to repeat the live review or choose the next item.
-
-1. Read `docs/WORK.md` completely enough to understand its rules, then use
-   **`## Next — authoritative execution order`**. Start the first unfinished
-   numbered item. The phases and their order are deliberate: critical usability
-   first, Home/vibe next, sustainable releases, then accepted follow-on work.
-2. Find the matching detailed brief later in `docs/WORK.md`, the owner's ask in
-   `docs/BACKLOG.md`, and every ADR/design the brief names. These documents
-   carry the product decisions that conversation context no longer does.
-3. Run `git status --short` and inspect relevant diffs before editing. The
-   worktree may contain unfinished owner/agent work from the prior session;
-   preserve it, continue compatible in-scope work, and never erase or rewrite
-   unrelated changes to obtain a clean tree.
-4. Mark the numbered item in `## Doing` while it is active. Implement one
-   coherent item, including tests and documentation. Use the `baz-dev` Toolbox
-   for every repository command as specified above; UI work should also be
-   launched and exercised there when the environment permits.
-5. On completion, update `docs/WORK.md` and `docs/BACKLOG.md` in the same change:
-   remove/mark the numbered item complete, record what actually shipped, and
-   leave newly discovered work explicit. Then proceed to the next safe item if
-   the request was to work *through* the backlog.
-
-Ordinary implementation details should be resolved from the recorded
-constraints and evidence. Ask the owner only when a genuinely unrecorded choice
-would materially change product behavior, scope, data safety, or external
-state. A queued item does not authorize publishing a release, creating a tag,
-submitting to a store, buying signing credentials, or otherwise crossing an
-external release boundary; prepare and verify those steps, then request the
-specific authority when reached.
-
-When the owner says an idea is only to be recorded, update the backlog/briefs
-without implementing it. That is different from “work through the backlog,”
-which explicitly starts the ordered implementation workflow above.
+- Read the rules at the top of `docs/WORK.md` and your item's brief in
+  `docs/briefs/`, then the owner's ask in `docs/BACKLOG.md` and every ADR or
+  design the brief names. These carry the product decisions that conversation
+  context does not.
+- The quality bar is `docs/ENGINEERING.md`. Implement the item with its tests
+  and documentation.
+- Stay in the item's scope. Run `git status --short` and inspect relevant diffs
+  before editing: the worktree may hold unfinished work from someone else.
+  Preserve it, and never erase or rewrite unrelated changes to obtain a clean
+  tree.
+- Update `docs/WORK.md` and `docs/BACKLOG.md` for the item in the same commit
+  that lands it: move its line to done, record what actually shipped in its
+  brief, and leave newly discovered work explicit.
+- Architecture-level choices get an ADR in `docs/adr/` before or with the
+  change. Take the next free number; no two ADRs share one.
+- Never cross an external release boundary. An item does not authorize
+  publishing a release, creating a tag, submitting to a store, buying signing
+  credentials, or anything like them; prepare and verify those steps, then
+  request the specific authority.
+- Resolve ordinary implementation details from the recorded constraints and
+  evidence. Ask the owner only when a genuinely unrecorded choice would
+  materially change product behavior, scope, data safety, or external state.

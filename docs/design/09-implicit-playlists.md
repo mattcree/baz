@@ -236,7 +236,7 @@ each measured against the context-switch cost the owner names:
   them (`03` §5.2(c), MusicBee's own plugin API and wiki). Context switch
   while editing is genuinely low — both lists are on screen — and the price
   is exactly the resident side surface baz's owner has rejected three times
-  (ADR-0022's history).
+  (ADR-0033's history).
 - **Spotify — the side-channel add.** Playlist building happens entirely
   outside playback (row menus onto a destination page you cannot see);
   playback undisturbed. The price is displaced feedback — fire-and-forget
@@ -846,14 +846,14 @@ Why it goes anyway:
    side surface, and is the one thing in the product that answers *"what
    does this press do"* with *"it depends what you armed earlier"* — a
    mode, the thing every dismissal-model lesson in baz's history
-   (ADR-0016's rail, ADR-0022's `Ctrl+B`) was learned against.
+   (ADR-0016's rail, ADR-0033's `Ctrl+B`) was learned against.
 2. **Its frequency arithmetic fails.** The workflow it optimizes — bulk,
    silent, deliberate collection — is band D at most (`03` §1.2), and
    under §3 its strongest instances re-model as audible building anyway.
    L8.2's rule is that band D may not buy resident state; a mode is
    resident *cognitive* state, dearer than pixels.
 3. **The owner's discomfort is an observation, and observations beat
-   priors** — the same epistemology ADR-0022 used to delete the inspector
+   priors** — the same epistemology ADR-0033 used to delete the inspector
    the prior art defended. He has used the shipped mode and named the
    feeling. It shipped yesterday; the sunk cost is zero.
 4. **Its one-press economy has two successors that are not modes**: the

@@ -19,7 +19,7 @@
 //! baz's whole promise about a corrupt file — it does not play, and the
 //! player survives it. Three of these inputs *did* panic, in symphonia's AAC
 //! reader, reachable from `AudioSource::open` on any of baz's six audio
-//! extensions — and ADR-0040 answers them twice over: §2.5 stops handing
+//! extensions — and ADR-0046 answers them twice over: §2.5 stops handing
 //! bytes to a raw-ADTS demuxer baz has no use for, and §2 contains an unwind
 //! out of the parsers it does use.
 //!
@@ -31,7 +31,7 @@
 //! `DecoderPanicked` is the assertion.
 //!
 //! **Not asserted: that no oversized allocation is attempted.** It is —
-//! ADR-0040 establishes that the bound belongs to symphonia and says why baz
+//! ADR-0046 establishes that the bound belongs to symphonia and says why baz
 //! does not shadow its parsers to take it. The first three inputs below
 //! therefore reserve about 4.3, 4.3 and 2.1 GB of *untouched* address space on
 //! their way to the errors they produce, once per test that drives them. That
@@ -66,7 +66,7 @@ const FLAC_PICTURE_FOUR_GIGABYTE_MIME_TYPE: &[u8] = &[
 /// Built by hand rather than found, to establish that the picture block is not
 /// a site but a *class* — `read_comment_no_framing`'s `vec![0; comment_length]`
 /// is the same shape of unchecked read, and it is reached from Ogg Vorbis as
-/// well as from FLAC. ADR-0040 §2.
+/// well as from FLAC. ADR-0046 §2.
 const FLAC_COMMENT_FOUR_GIGABYTE_VALUE: &[u8] = &[
     0x66, 0x4c, 0x61, 0x43, 0x04, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
     0x00, 0xff, 0xff, 0xff,
@@ -74,7 +74,7 @@ const FLAC_COMMENT_FOUR_GIGABYTE_VALUE: &[u8] = &[
 
 /// And the class in a second container: a WAV whose `LIST`/`INFO` tag declares
 /// 2,147,483,632 bytes. `symphonia-format-riff`'s own comment on the line
-/// above the allocation reads `// TODO: Apply limit.` (ADR-0040 §2).
+/// above the allocation reads `// TODO: Apply limit.` (ADR-0046 §2).
 const WAV_INFO_TAG_TWO_GIGABYTE_VALUE: &[u8] = &[
     0x52, 0x49, 0x46, 0x46, 0x20, 0x00, 0x00, 0x80, 0x57, 0x41, 0x56, 0x45, 0x66, 0x6d, 0x74, 0x20,
     0x10, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x44, 0xac, 0x00, 0x00, 0x10, 0xb1, 0x02, 0x00,
@@ -115,7 +115,7 @@ const AAC_BAND_INDEX_PAST_END: &[u8] = &[
 /// which symphonia adds to a stream position: `atoms/mod.rs:449`, `attempt to
 /// add with overflow`.
 ///
-/// **The one that is still live.** ADR-0040 §2.5 stopped handing bytes to the
+/// **The one that is still live.** ADR-0046 §2.5 stopped handing bytes to the
 /// raw-ADTS demuxer; this reaches `IsoMp4Reader`, which baz needs and keeps —
 /// so it is the containment of §2 doing its job rather than a parser being
 /// declined, and `a_contained_panic_is_named_as_one` asserts exactly that.
@@ -144,7 +144,7 @@ const MP4_FTYP_LENGTH_OVERFLOW: &[u8] = &[
 /// **Found by fuzzing `AiffReader` on the day it was registered**
 /// (2026-08-18), which is the reason it was fuzzed: adding a parser to
 /// `playback::source`'s probe adds a surface arbitrary bytes can reach, and
-/// ADR-0040 §2 is the guard for the parsers baz *does* register rather than a
+/// ADR-0046 §2 is the guard for the parsers baz *does* register rather than a
 /// claim that none of them panics. A seven-minute sweep seeded with a real
 /// AIFF found this one; it is contained exactly as the MP4 overflow above is.
 ///
@@ -265,7 +265,7 @@ fn no_hostile_file_on_disk_takes_the_decoder_with_it() {
 /// Two guards, one file: if `probe` ever registers `AdtsReader` again, these
 /// inputs panic and the containment turns that into `DecoderPanicked`, so this
 /// test fails with a variant that names exactly what went wrong rather than
-/// with a dead test process. It is the difference between ADR-0040 §2.5
+/// with a dead test process. It is the difference between ADR-0046 §2.5
 /// (do not hand these bytes to a parser baz has no use for) and §2 (survive it
 /// if you do).
 #[test]
@@ -289,7 +289,7 @@ fn the_aac_inputs_are_refused_rather_than_contained() {
 /// merely failed to decode.
 ///
 /// The one place the variant is asserted positively, and the distinction is
-/// what ADR-0040 wants kept: `Decode` means the bytes are not a stream,
+/// what ADR-0046 wants kept: `Decode` means the bytes are not a stream,
 /// `DecoderPanicked` means a parser broke on them and there is a bug to report
 /// upstream. If symphonia ever fixes `isomp4/atoms/mod.rs`, this test fails —
 /// and that failure is the notification that the backlog's upstream note can
@@ -351,7 +351,7 @@ fn unwinding_is_what_makes_the_containment_work() {
 ///
 /// # Why the giant-allocation inputs are timed and reported rather than gated
 ///
-/// The three `… GB …` reproducers are the allocation class ADR-0040 declined
+/// The three `… GB …` reproducers are the allocation class ADR-0046 declined
 /// to guard, and their cost is **the platform's, not baz's**: the same three
 /// bytes ask for the same 4.28 GB everywhere, and what differs is whether the
 /// kernel hands back a lazy zero mapping or actually finds the pages.
@@ -360,7 +360,7 @@ fn unwinding_is_what_makes_the_containment_work() {
 /// set and went red on `macos-latest` at **5.02 s**, which is not a regression
 /// and not slow code — it is the backlogged defect showing a cost that the
 /// Linux measurement (clean error, 3.4 MB peak RSS) had made look theoretical.
-/// ADR-0040 priced the exposure as *"a small machine, a container limit, strict
+/// ADR-0046 priced the exposure as *"a small machine, a container limit, strict
 /// overcommit or 32-bit"*; that list was short by one entry, and the entry is a
 /// platform baz ships to.
 ///

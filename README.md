@@ -173,7 +173,7 @@ actually hit. The complete set, with the reasoning, is in
   before it reads a byte. On 64-bit Linux this costs nothing measurable; under
   a container limit it could be an abort. The reasoning for leaving it
   unguarded — guarding it would mean refusing files that play — is in
-  [ADR-0040](docs/adr/0040-a-hostile-file.md).
+  [ADR-0046](docs/adr/0046-a-hostile-file.md).
 
 ## Accessibility — read this before you install
 

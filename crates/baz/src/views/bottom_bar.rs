@@ -277,7 +277,7 @@ fn tip_layer(preview: Option<player::Preview>) -> Element<'static, Message> {
 /// *get back to what is playing* — and every product it surveyed spends the
 /// now-playing block's press on it. baz had none. ADR-0016 left the text
 /// deliberately free for it and gave the queue the labelled control beside it;
-/// ADR-0022 removed the last persistent surface that knew which record was
+/// ADR-0033 removed the last persistent surface that knew which record was
 /// under the lamp, which turned R3 from missing into acute. The Now playing
 /// footer later made the source explicit, so the bar now follows that same
 /// road: originating playlist when one exists, album otherwise.
@@ -1318,7 +1318,7 @@ mod tests {
     ///
     /// The lane count was re-argued before the height was. **Three lanes
     /// stay**: the continuation (`then 2 albums · 1:58:00 left`) earns its rung
-    /// because ADR-0022 made the queue a *place* — reading what is next used to
+    /// because ADR-0033 made the queue a *place* — reading what is next used to
     /// cost a popover that reflowed nothing and now costs leaving the wall — so
     /// the ambient line is the only free reading of the queue baz has, and it
     /// became more valuable at exactly the moment the bar became shorter.

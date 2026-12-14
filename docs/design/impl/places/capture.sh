@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render every place ADR-0022 ships, headless, on a private Xvfb, with all six
+# Render every place ADR-0033 ships, headless, on a private Xvfb, with all six
 # XDG redirections from docs/DEVELOPMENT.md. Nothing touches the owner's
 # session; the run's `[mpris] no session bus` line is the receipt that it did
 # not, and this script prints it.

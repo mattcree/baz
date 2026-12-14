@@ -4,7 +4,7 @@
 **amends [ADR-0019](0019-group-keys.md) §2** (the first key breaks on the
 artist, not on their initial; §1's projection promise is untouched and is the
 reason this is a key at all) · builds on the Artist place from
-[ADR-0022](0022-places-and-nothing-else.md)'s line of work · closes the costed
+[ADR-0033](0033-places-and-nothing-else.md)'s line of work · closes the costed
 proposal at `docs/BACKLOG.md` · the frames are
 [`docs/design/impl/artists-grouped/`](../design/impl/artists-grouped/) and, for
 the third amendment,
