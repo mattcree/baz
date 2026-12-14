@@ -2366,6 +2366,48 @@ fn an_aac_m4a_without_an_edit_list_plays_untrimmed() {
     );
 }
 
+/// The library and the seek bar give an AAC track one length. lofty, which
+/// the scanner reads tags with, takes an MP4's length from `mdhd` — priming
+/// and (from ffmpeg 9) padding included — so the scanner asks the decoder
+/// that plays the file instead (`library::played_duration`). Scanned here
+/// through `library::scan`, the path a real folder takes, in both muxing
+/// shapes, beside ALAC, whose declared length was always what plays.
+#[test]
+fn the_library_and_the_seek_bar_agree_on_an_aac_tracks_length() {
+    let Some(m4a) = m4a_or_skip() else { return };
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("scan-aac-durations");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("scan dir");
+    let files = [
+        ("aac-ffmpeg8.m4a", &aac_styled(m4a, AacMuxing::Ffmpeg8).full),
+        ("aac-ffmpeg9.m4a", &aac_styled(m4a, AacMuxing::Ffmpeg9).full),
+        ("alac.m4a", &m4a.alac.full),
+    ];
+    for (name, from) in files {
+        std::fs::copy(from, dir.join(name)).expect("copy fixture");
+    }
+    let mut seen = 0;
+    for entry in baz_core::library::scan(&dir).expect("scan") {
+        let baz_core::library::ScanEntry::Track(track) = entry else {
+            panic!("every fixture must scan as a track: {entry:?}");
+        };
+        let played = AudioSource::open(&track.path)
+            .expect("open")
+            .duration_ms()
+            .expect("declared length");
+        let listed = track.duration.expect("a scanned length").as_millis();
+        assert_eq!(
+            listed,
+            u128::from(played),
+            "{}: the library lists {listed} ms, the seek bar runs to {played} ms",
+            track.path.display()
+        );
+        assert_eq!(played, 10_000, "{}", track.path.display());
+        seen += 1;
+    }
+    assert_eq!(seen, files.len());
+}
+
 /// A hostile or unusable edit list costs the trim, never the file
 /// (ADR-0047, under ADR-0046's rule for hostile input). Each case below is
 /// the real ffmpeg-9-shaped fixture with one header field rewritten; each

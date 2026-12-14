@@ -89,10 +89,22 @@ as before, and the gap is recorded in `BACKLOG.md`.
 
 The segment is in the movie timescale. ffmpeg up to 8 wrote that in
 milliseconds and floored it: a 220,487-frame half becomes 4999 ms, or 220,456
-frames. An end that lands within one movie tick of the media's own end is
-therefore taken to *be* the media's end, and an end past it is clamped.
-Of the two ways to be wrong by less than a tick, playing a few frames of
-padding is better than cutting a few frames of music. ffmpeg 9's own decoder
+frames. So a segment of *n* ticks says only that the music lasts somewhere in
+[*n*, *n* + 1) ticks. Of the two ways to be wrong by less than a tick, playing
+a few frames of padding is better than cutting a few frames of music, so every
+rounding goes toward the music:
+
+- **The segment runs to the last media frame its tick can hold.** That is
+  `ceil((n + 1) × media / movie) − 1` frames: 4999 ms is taken as 220,499
+  frames, and 10000 ms as 441,044. With equal timescales (ffmpeg 9) this is
+  exactly *n* and moves nothing. A floor, or even a ceiling of
+  `n × media / movie`, would end a 441,017-frame track written as 10000 ms
+  17 frames inside its music (`a_millisecond_segment_never_ends_inside_the_music`).
+- **An end within one movie tick of the media's own end is the media's end,**
+  and an end past it is clamped.
+
+At most one tick of padding (under a millisecond for ffmpeg) can therefore
+play. ffmpeg 9's own decoder
 makes the other choice on such a file and cuts 31 frames that the media header
 says are music. `aac_m4a_decodes_to_what_ffmpeg_itself_decodes` records that
 difference instead of hiding it.
@@ -162,8 +174,18 @@ operating systems prove the same claims whichever ffmpeg they ship:
   `FEATURES.md`, `BACKLOG.md` and the playback docs. An album encoded by
   ffmpeg, of any version, now joins without the ~23 ms gap (~31 ms from
   ffmpeg 9).
-- **Durations shown for AAC tracks shrink by the priming.** `duration_ms`
-  now reports the music's length, which is what the engine plays.
+- **Durations shown for AAC tracks shrink by the priming,** and by the
+  padding for ffmpeg 9 files. `AudioSource::duration_ms`, which the seek bar
+  uses, reports the music's length, which is what the engine plays. The
+  library records the same figure: lofty, which reads tags, takes an MP4's
+  length from `mdhd`, so for AAC in MP4 the scanner asks `AudioSource` for its
+  `duration_ms` instead (`library::played_duration`). That costs the scan one
+  extra header read and one decoded packet per AAC file. **Rows already in a
+  library keep lofty's longer figure until the file is next rescanned** (when
+  it changes, or on a full rescan). There is no migration and no forced
+  rescan, so for those rows the list and the seek bar can disagree by about
+  23 to 31 ms until then. `the_library_and_the_seek_bar_agree_on_an_aac_tracks_length`
+  pins the agreement for newly scanned files.
 - **What is still untrimmed is named.** These play their whole media, exactly
   as before, and are recorded in `BACKLOG.md`:
   - HE-AAC (§2);

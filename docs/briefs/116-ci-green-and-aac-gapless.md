@@ -44,6 +44,15 @@
     The "AAC has no gapless trim" limitation is gone from the README,
     `FEATURES.md`, `BACKLOG.md` and the playback docs.
 
+    **After review (two niggles, the smallest sound fix each).** The library
+    listed lofty's `mdhd` length for AAC while the seek bar showed the
+    trimmed one (3:21 against 3:20). The scanner now asks `AudioSource` for
+    an AAC-in-MP4 file's length, so the two agree by construction. Rows
+    already in a library correct themselves on their next rescan; there is no
+    migration and no forced rescan. Separately, a millisecond segment is now
+    taken to the last frame its tick can hold, so a 441,017-frame track
+    written as 10000 ms no longer loses 17 frames of music.
+
     **Left, and recorded in `BACKLOG.md`** (*Known gaps in shipped
     features*): HE-AAC, `iTunSMPB`-only files and fragmented MP4 stay
     untrimmed; the toolbox's hand-installed `cargo-deny` 0.20.2 disagrees

@@ -413,7 +413,10 @@ pub struct TrackMeta {
     /// Release year, from tags only.
     pub year: Option<u32>,
     /// Playing time, when the format headers make it cheaply available
-    /// during the tag read (no decoding is performed).
+    /// during the tag read. No decoding is performed, except for AAC in MP4,
+    /// where the container's length counts the encoder's priming: there the
+    /// decoder that plays the file is opened (one packet decoded) so this is
+    /// the length the seek bar shows (`played_duration`, ADR-0047).
     pub duration: Option<Duration>,
     /// Codec the samples are stored in — the edition axis.
     ///
@@ -837,7 +840,7 @@ fn build_meta(
     };
 
     let properties = file.properties();
-    let duration = properties.duration();
+    let duration = played_duration(file, &path).unwrap_or_else(|| properties.duration());
 
     // Inference fills the album artist on exactly the terms it fills the
     // track artist: only when the tags left *both* blank. A file that names
@@ -956,6 +959,27 @@ fn detect_format(file: &TaggedFile) -> Option<AudioFormat> {
         }),
         _ => None,
     }
+}
+
+/// The length baz will *play*, for the one format where it differs from the
+/// length the container declares: AAC in MP4 plays by its edit list
+/// (ADR-0047), which lofty does not read, so lofty's `mdhd` duration counts
+/// the encoder's priming and, from ffmpeg 9 on, its padding — a row reading
+/// 3:21 over a seek bar reading 3:20. Asking the decoder that plays the file
+/// makes the library's figure and the seek bar's one number by construction,
+/// rather than by a second copy of the rule that could drift from it.
+///
+/// `None` — lofty's figure stands — for every other format, whose declared
+/// length is already what plays, and for an AAC file the decoder cannot open
+/// or that declares no length.
+fn played_duration(file: &TaggedFile, path: &Path) -> Option<Duration> {
+    if detect_format(file) != Some(AudioFormat::Aac) || file.file_type() != FileType::Mp4 {
+        return None;
+    }
+    let ms = crate::playback::AudioSource::open(path)
+        .ok()?
+        .duration_ms()?;
+    Some(Duration::from_millis(ms))
 }
 
 /// The album-artist tag, whatever the container calls it.

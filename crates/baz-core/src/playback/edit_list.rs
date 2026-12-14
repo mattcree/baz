@@ -130,12 +130,15 @@ impl MovieEdits {
     ///
     /// `segment_duration` is in the movie timescale, which is often coarser
     /// than the media's — ffmpeg before 9 wrote it in milliseconds — so the
-    /// segment's end is only known to within one movie tick. An end that lands
-    /// within one tick of the media's own end is taken to *be* the media's
-    /// end: the file cannot say anything finer, and of the two ways to be
-    /// wrong by less than a tick, playing a few frames of padding is better
-    /// than cutting a few frames of music. An end past the media's is
-    /// clamped to it.
+    /// segment's end is only known to within one movie tick: 10000 ms says the
+    /// music lasts somewhere in [10000, 10001) ms. Of the two ways to be wrong
+    /// by less than a tick, playing a few frames of padding is better than
+    /// cutting a few frames of music, so every rounding goes toward the
+    /// music: the segment is taken to run to the *last* media frame its tick
+    /// can hold, and an end that lands within one tick of the media's own end
+    /// is taken to *be* the media's end. An end past the media's is clamped
+    /// to it. Where the two timescales are equal (ffmpeg 9) the segment is
+    /// exact and none of this moves it.
     #[must_use]
     pub fn trim(&self, index: usize, media_timescale: u32, media_duration: u64) -> Option<Trim> {
         let track = self.tracks.get(index).copied().flatten()?;
@@ -152,7 +155,8 @@ impl MovieEdits {
         }
         let movie = u128::from(self.movie_timescale);
         let media = u128::from(media_timescale);
-        let segment = u128::from(edit.segment_duration) * media / movie;
+        // The largest frame count `f` with `f * movie / media < segment + 1`.
+        let segment = ((u128::from(edit.segment_duration) + 1) * media).div_ceil(movie) - 1;
         let tick = media.div_ceil(movie);
         let duration = u128::from(media_duration);
         let end = u128::from(lead) + segment;
@@ -490,6 +494,43 @@ mod tests {
             }
         );
         assert_eq!(trim.frames(), 220_513);
+    }
+
+    /// A millisecond segment never ends inside the music (the review's case).
+    /// 441,017 frames of music is 10000.39 ms, written as 10000, with the
+    /// padding left in the media (442,368). Converted as a floor — or as a
+    /// ceiling, since 10000 x 44.1 is exact — the end is 441,000 frames in,
+    /// 17 short of the music, and too far from the media's end for the
+    /// one-tick snap to rescue. Taken to the last frame 10000 ms can hold
+    /// (441,044), it plays all the music and at most one tick of padding.
+    #[test]
+    fn a_millisecond_segment_never_ends_inside_the_music() {
+        let mut moov = mvhd_v0(1000);
+        moov.extend(trak(
+            Some(elst_v0(&[(10_000, 1024, 0x0001_0000)])),
+            &mdhd_v0(44_100, 442_368),
+        ));
+        let edits = read_bytes(&file(&moov, 8)).expect("edits");
+        let trim = edits.trim(0, 44_100, 442_368).expect("trim");
+        assert_eq!(trim.lead, 1024);
+        assert!(trim.frames() >= 441_017, "cuts music: {trim:?}");
+        assert!(
+            trim.frames() < 441_017 + 45,
+            "more than a tick of padding: {trim:?}"
+        );
+        assert_eq!(trim.frames(), 441_044);
+    }
+
+    /// Where the movie and media timescales agree, the segment is exact and
+    /// the tick rounding moves nothing: ffmpeg 9's 344 frames of padding are
+    /// cut to the frame.
+    #[test]
+    fn an_exact_segment_is_not_widened() {
+        let edits = read_bytes(&ffmpeg9_aac()).expect("edits");
+        assert_eq!(
+            edits.trim(0, 44_100, 442_368).map(Trim::frames),
+            Some(441_000)
+        );
     }
 
     /// A segment rounded *up* past the media's end is clamped to it.

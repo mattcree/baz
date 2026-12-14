@@ -57,7 +57,9 @@ Every release is built from a tag by CI, gated on the full test suite — see
   up-to-23 ms of padding at the tail that files from ffmpeg 9 and later carry. Two
   tracks of an album now join with no gap, a track's length is its music's,
   and seeking lands on the sample asked for. A file that does not declare its
-  warm-up that way, including HE-AAC, plays as before. (ADR-0047.)
+  warm-up that way, including HE-AAC, plays as before. The library lists
+  the same length the seek bar runs to; a track already in the library
+  catches up the next time it is rescanned. (ADR-0047.)
 
 - **An output that stops taking audio now fails the track, not baz.** A stream
   the operating system had already reported as broken went on being fed, and
