@@ -1931,39 +1931,296 @@ fn m4a_or_skip() -> Option<&'static M4aFixtures> {
     m4a
 }
 
-/// Encoder delay Symphonia leaves at the head of an AAC-in-MP4 stream,
-/// in frames, for the fixture encoder.
-///
-/// Not a choice of ours and not a tolerance: it is the *measured* consequence
-/// of Symphonia 0.5's ISO-MP4 reader applying neither the edit list (`elst`)
-/// nor iTunes' `iTunSMPB` atom — the only two places an MP4 records encoder
-/// delay. ffmpeg's native AAC encoder primes with exactly one 1024-sample
-/// frame, and every one of those samples is emitted as audio. Other encoders
-/// prime differently (Apple's AAC uses 2112 frames), so the *number* is
-/// encoder-specific; that the delay survives untrimmed is not.
-///
-/// [`aac_m4a_delay_is_untrimmed_and_measured`] pins this against the source
-/// so the claim in the [`baz_core::playback`] docs cannot silently rot.
-const AAC_UNTRIMMED_DELAY_FRAMES: usize = 1024;
-
 /// One AAC-LC frame at 44.1 kHz, and the width of the codec edge region
 /// excluded from steady-state content comparisons.
 const AAC_FRAME: usize = 1024;
 
+/// Encoder priming ffmpeg's native AAC encoder declares in the edit list:
+/// one 1024-sample frame. baz discards exactly what the file declares, so
+/// this is not a number baz applies — it is what the tests prove has gone,
+/// by showing that a comparison shifted by it now *fails*. Other encoders
+/// prime differently (Apple's AAC declares 2112).
+const AAC_PRIMING_FRAMES: usize = 1024;
+
 /// Steady-state accuracy bound for the 256 kbps AAC fixture, as max |error|
-/// vs the ideal sine (amplitude 0.8) once the delay is accounted for.
-/// Measured 1.87e-2 (−32.6 dB re. amplitude) with ffmpeg 8.1's *native* AAC
-/// encoder, which is markedly less accurate on a pure tone than LAME at
-/// 320 kbps (cf. [`MP3_STEADY_TOL`]); pinned at ~3x so a decode regression
-/// fails while encoder-version noise does not. A *fixture* bound, not a
-/// general AAC quality claim.
+/// vs the ideal sine (amplitude 0.8). Measured 1.87e-2 (−32.6 dB re.
+/// amplitude) with ffmpeg 8.1's *native* AAC encoder, which is markedly less
+/// accurate on a pure tone than LAME at 320 kbps (cf. [`MP3_STEADY_TOL`]);
+/// pinned at ~3x so a decode regression fails while encoder-version noise
+/// does not. A *fixture* bound, not a general AAC quality claim.
 ///
 /// The bound is loose enough that it earns its keep only alongside the
 /// deliberately-misaligned comparison in
-/// [`aac_m4a_delay_is_untrimmed_and_measured`]: unshifted, the same
-/// measurement reads 1.01e0 — 54x larger — so a change in the delay is
-/// unmissable even at this tolerance.
+/// [`aac_m4a_plays_exactly_the_music_its_edit_list_declares`]: shifted by
+/// the priming the edit list removed, the same measurement reads ~1e0 —
+/// over 50x larger — so priming that came back is unmissable even at this
+/// tolerance.
 const AAC_STEADY_TOL: f32 = 6.0e-2;
+
+/// Frames after a gapless AAC joint that belong to the second file's onset
+/// and are excluded from the sine comparison. Each half was encoded alone,
+/// so the second file *begins* at the joint, on a full-scale tone from
+/// nothing, and ffmpeg's native encoder renders that onset imperfectly:
+/// measured, ffmpeg 7/8's encoder errs by up to 0.85 within the first frame,
+/// and ffmpeg 9's by up to 0.075 spread over the first one and a half. Both
+/// are settled two frames in. The onset is in the file — ffmpeg's own decoder
+/// reproduces it ([`aac_m4a_decodes_to_what_ffmpeg_itself_decodes`]) — and
+/// the unsplit reference has the same thing at its own head.
+const AAC_ONSET_FRAMES: usize = 2 * AAC_FRAME;
+
+/// How far the largest adjacent-sample step across a gapless AAC joint may
+/// exceed a continuous sine's ([`sine_adjacent_bound`]). Measured at 1.56x
+/// (ffmpeg 7) and 1.34x (ffmpeg 9): the second file's onset
+/// ([`AAC_ONSET_FRAMES`]) is an error in level, not a step. A gap, an
+/// overlap or a dropped frame at the joint is a step of up to the full 0.8
+/// amplitude, 16x the bound.
+const AAC_JOINT_STEP_FACTOR: f32 = 3.0;
+
+/// How far baz's AAC decode may stray from ffmpeg's decode of the same file.
+/// Two float implementations of one specification: measured 6.6e-7 on the
+/// full reference and 1.3e-6 on the second half; pinned at 1e-4 (−78 dB) so
+/// a different libavcodec build stays inside it while any misplaced frame
+/// (which moves a 440 Hz sine by up to 0.05) is far outside.
+const AAC_VS_FFMPEG_TOL: f32 = 1.0e-4;
+
+/// The two ways ffmpeg has muxed the same AAC stream into MP4. Both declare
+/// the music exactly in the edit list; they differ in what the rest of the
+/// header says, which is what broke a test that measured baz's output
+/// against one of them (ADR-0047).
+///
+/// Every runner encodes with whatever ffmpeg it has (8.x on Ubuntu, 9.x on
+/// macOS and Windows as of 2026-12) and then *rewrites* that encode into
+/// both shapes with [`restyle_aac`], so every operating system proves the
+/// same thing about both — independent of which ffmpeg it happened to ship.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AacMuxing {
+    /// ffmpeg up to 8: the movie timescale is milliseconds, so the edit's
+    /// segment is the music's length rounded to a millisecond, and the
+    /// padding is cut from the last packet's duration — the media header
+    /// ends where the music does.
+    Ffmpeg8,
+    /// ffmpeg 9: the movie timescale is the sample rate, so the segment is
+    /// exact, and every packet lasts a whole frame — the media header ends
+    /// after the padding, and only the edit list says where the music stops.
+    Ffmpeg9,
+    /// The edit list removed altogether: a file that declares no priming,
+    /// which baz must play exactly as it did before it read edit lists.
+    NoEditList,
+}
+
+const AAC_MUXINGS: [AacMuxing; 2] = [AacMuxing::Ffmpeg8, AacMuxing::Ffmpeg9];
+
+/// An MP4 box as the restyler holds it: the containers on the path to the
+/// fields it rewrites are parsed, everything else is kept as body bytes.
+enum Mp4Box {
+    Leaf([u8; 4], Vec<u8>),
+    Node([u8; 4], Vec<Mp4Box>),
+}
+
+impl Mp4Box {
+    fn kind(&self) -> [u8; 4] {
+        match self {
+            Mp4Box::Leaf(kind, _) | Mp4Box::Node(kind, _) => *kind,
+        }
+    }
+}
+
+fn parse_mp4_boxes(mut buf: &[u8]) -> Vec<Mp4Box> {
+    const CONTAINERS: [&[u8; 4]; 6] = [b"moov", b"trak", b"edts", b"mdia", b"minf", b"stbl"];
+    let mut out = Vec::new();
+    while !buf.is_empty() {
+        let size = u32::from_be_bytes(buf[..4].try_into().expect("size")) as usize;
+        assert!(
+            size >= 8,
+            "the restyler reads ffmpeg's own 32-bit boxes only"
+        );
+        let kind: [u8; 4] = buf[4..8].try_into().expect("kind");
+        let body = &buf[8..size];
+        out.push(if CONTAINERS.contains(&&kind) {
+            Mp4Box::Node(kind, parse_mp4_boxes(body))
+        } else {
+            Mp4Box::Leaf(kind, body.to_vec())
+        });
+        buf = &buf[size..];
+    }
+    out
+}
+
+fn write_mp4_boxes(boxes: &[Mp4Box], out: &mut Vec<u8>) {
+    for b in boxes {
+        let mut body = Vec::new();
+        match b {
+            Mp4Box::Leaf(_, bytes) => body.extend_from_slice(bytes),
+            Mp4Box::Node(_, children) => write_mp4_boxes(children, &mut body),
+        }
+        let size = u32::try_from(body.len() + 8).expect("fixture box fits u32");
+        out.extend_from_slice(&size.to_be_bytes());
+        out.extend_from_slice(&b.kind());
+        out.extend_from_slice(&body);
+    }
+}
+
+fn mp4_node(boxes: &mut [Mp4Box], kind: [u8; 4]) -> &mut Vec<Mp4Box> {
+    match boxes.iter_mut().find(|b| b.kind() == kind) {
+        Some(Mp4Box::Node(_, children)) => children,
+        _ => panic!("no {} container", String::from_utf8_lossy(&kind)),
+    }
+}
+
+fn mp4_leaf(boxes: &mut [Mp4Box], kind: [u8; 4]) -> &mut Vec<u8> {
+    match boxes.iter_mut().find(|b| b.kind() == kind) {
+        Some(Mp4Box::Leaf(_, body)) => body,
+        _ => panic!("no {} box", String::from_utf8_lossy(&kind)),
+    }
+}
+
+fn put_u32(body: &mut [u8], at: usize, value: u64) {
+    let value = u32::try_from(value).expect("fixture field fits u32");
+    body[at..at + 4].copy_from_slice(&value.to_be_bytes());
+}
+
+fn get_u32(body: &[u8], at: usize) -> u64 {
+    u64::from(u32::from_be_bytes(
+        body[at..at + 4].try_into().expect("u32"),
+    ))
+}
+
+/// Rewrite the single-track AAC `.m4a` at `src` — whatever ffmpeg made it —
+/// into `muxing`'s shape at `dst`, for a stream whose music is
+/// `music_frames` long. Only header fields change; the audio packets are the
+/// same bytes. ffmpeg writes `moov` after `mdat`, so resizing `moov` (the
+/// time-to-sample table gains or loses an entry) moves no chunk offset.
+fn restyle_aac(src: &Path, dst: &Path, muxing: AacMuxing, music_frames: usize) {
+    let mut top = parse_mp4_boxes(&std::fs::read(src).expect("read aac fixture"));
+    let order: Vec<[u8; 4]> = top.iter().map(Mp4Box::kind).collect();
+    let mdat = order.iter().position(|k| k == b"mdat").expect("mdat");
+    let moov_at = order.iter().position(|k| k == b"moov").expect("moov");
+    assert!(
+        mdat < moov_at,
+        "moov must follow mdat for the offsets to survive"
+    );
+    let rate = u64::from(RATE);
+    let music = music_frames as u64;
+
+    let moov = mp4_node(&mut top, *b"moov");
+    let trak = mp4_node(moov, *b"trak");
+    let priming = get_u32(mp4_leaf(mp4_node(trak, *b"edts"), *b"elst"), 12);
+    let stbl = mp4_node(mp4_node(mp4_node(trak, *b"mdia"), *b"minf"), *b"stbl");
+    let stts = mp4_leaf(stbl, *b"stts");
+    let entries = usize::try_from(get_u32(stts, 4)).expect("entry count");
+    let packets: u64 = (0..entries).map(|i| get_u32(stts, 8 + 8 * i)).sum();
+    let frame = AAC_FRAME as u64;
+    assert_eq!(packets, (priming + music).div_ceil(frame), "packet count");
+
+    let (movie_scale, movie_duration, segment, media_duration, table) = match muxing {
+        AacMuxing::Ffmpeg8 | AacMuxing::NoEditList => {
+            let last = priming + music - (packets - 1) * frame;
+            (
+                1000,
+                (music * 1000).div_ceil(rate),
+                music * 1000 / rate,
+                priming + music,
+                vec![(packets - 1, frame), (1, last)],
+            )
+        }
+        AacMuxing::Ffmpeg9 => (rate, music, music, packets * frame, vec![(packets, frame)]),
+    };
+    let mut new_stts = vec![0u8; 8];
+    put_u32(&mut new_stts, 4, table.len() as u64);
+    for (count, delta) in table {
+        new_stts.extend_from_slice(&u32::try_from(count).expect("count").to_be_bytes());
+        new_stts.extend_from_slice(&u32::try_from(delta).expect("delta").to_be_bytes());
+    }
+    *stts = new_stts;
+    let media_header = mp4_leaf(mp4_node(trak, *b"mdia"), *b"mdhd");
+    assert_eq!(media_header[0], 0, "version-0 mdhd");
+    put_u32(media_header, 16, media_duration);
+    let track_header = mp4_leaf(trak, *b"tkhd");
+    assert_eq!(track_header[0], 0, "version-0 tkhd");
+    put_u32(track_header, 20, movie_duration);
+    if muxing == AacMuxing::NoEditList {
+        trak.retain(|b| &b.kind() != b"edts");
+    } else {
+        let elst = mp4_leaf(mp4_node(trak, *b"edts"), *b"elst");
+        assert_eq!((elst[0], get_u32(elst, 4)), (0, 1), "one version-0 edit");
+        put_u32(elst, 8, segment);
+    }
+    let movie_header = mp4_leaf(moov, *b"mvhd");
+    assert_eq!(movie_header[0], 0, "version-0 mvhd");
+    put_u32(movie_header, 12, movie_scale);
+    put_u32(movie_header, 16, movie_duration);
+
+    let mut out = Vec::new();
+    write_mp4_boxes(&top, &mut out);
+    published(dst, |path| {
+        std::fs::write(path, &out).expect("write restyled aac");
+    });
+}
+
+/// The AAC fixtures in one muxing: the full reference and its two halves.
+struct AacStyled {
+    full: PathBuf,
+    part1: PathBuf,
+    part2: PathBuf,
+}
+
+/// The runner's AAC encode, rewritten into `muxing`'s shape. Built once per
+/// shape per test binary.
+fn aac_styled(m4a: &M4aFixtures, muxing: AacMuxing) -> &'static AacStyled {
+    static STYLED: OnceLock<[AacStyled; 3]> = OnceLock::new();
+    let all = STYLED.get_or_init(|| {
+        let dir = m4a.aac.full.parent().expect("fixture dir").to_path_buf();
+        [
+            AacMuxing::Ffmpeg8,
+            AacMuxing::Ffmpeg9,
+            AacMuxing::NoEditList,
+        ]
+        .map(|muxing| {
+            let stem = format!("{muxing:?}").to_lowercase();
+            let styled = AacStyled {
+                full: dir.join(format!("aac_{stem}_ref_10s.m4a")),
+                part1: dir.join(format!("aac_{stem}_part1.m4a")),
+                part2: dir.join(format!("aac_{stem}_part2.m4a")),
+            };
+            restyle_aac(&m4a.aac.full, &styled.full, muxing, TOTAL_FRAMES);
+            restyle_aac(&m4a.aac.part1, &styled.part1, muxing, SPLIT_FRAME);
+            restyle_aac(
+                &m4a.aac.part2,
+                &styled.part2,
+                muxing,
+                TOTAL_FRAMES - SPLIT_FRAME,
+            );
+            styled
+        })
+    });
+    &all[muxing as usize]
+}
+
+/// Max |error| of channel 0 of `decoded` against the ideal sine over source
+/// frames `range`, where source frame `n` is decoded frame `at(n)` (`None`
+/// for one the decode does not hold).
+fn aac_error_vs_sine(
+    decoded: &[f32],
+    range: std::ops::Range<usize>,
+    at: impl Fn(usize) -> Option<usize>,
+) -> f32 {
+    let ch0 = channel(decoded, 0);
+    range
+        .filter_map(|n| Some((ch0.get(at(n)?)? - ideal_sample_at(RATE, n, 0.0)).abs()))
+        .fold(0.0, f32::max)
+}
+
+/// Source frame `n` is decoded frame `n`: the music where it belongs.
+#[allow(clippy::unnecessary_wraps)] // the shape `aac_error_vs_sine` takes
+fn in_place(n: usize) -> Option<usize> {
+    Some(n)
+}
+
+/// Source frame `n` is decoded frame `n + priming`: the priming still there.
+#[allow(clippy::unnecessary_wraps)] // ditto
+fn behind_priming(n: usize) -> Option<usize> {
+    Some(n + AAC_PRIMING_FRAMES)
+}
 
 /// ALAC in MP4 is lossless and its container carries an exact frame count:
 /// decoding must reproduce the i16 WAV it was encoded from, sample for
@@ -2021,71 +2278,145 @@ fn alac_m4a_is_lossless_and_length_exact() {
     );
 }
 
-/// AAC in MP4 plays, and the encoder delay is **not** trimmed — measured, not
-/// hand-waved.
+/// AAC in MP4 plays **exactly the music the edit list declares** — not the
+/// priming in front of it, not the padding after it — in both of the shapes
+/// ffmpeg has written that declaration in (ADR-0047).
 ///
-/// Symphonia 0.5's ISO-MP4 reader reads neither the edit list nor `iTunSMPB`,
-/// the only two places an MP4 records encoder delay, so the priming frames
-/// come out as audio at the head of every AAC track. This test pins both
-/// halves of that statement: the *length* excess against the source, and the
-/// *content* alignment — the decoded sine matches the source when shifted by
-/// exactly the delay and does not match when it is not, which is what makes
-/// the excess a leading offset rather than a stray tail.
+/// Three things are pinned for each shape. The *length* is the source's to
+/// the frame, so neither the priming nor the padding survived. The *content*
+/// is the source sine with no offset at all, and the same comparison
+/// shifted by the declared priming fails — which is what makes the length a
+/// trimmed head rather than a trimmed tail. And the *declared* length the UI
+/// and the engine read (`total_frames`, `duration_ms`) is the one played.
 #[test]
-fn aac_m4a_delay_is_untrimmed_and_measured() {
+fn aac_m4a_plays_exactly_the_music_its_edit_list_declares() {
     let Some(m4a) = m4a_or_skip() else { return };
-    let aac = &m4a.aac;
-    let decoded = AudioSource::decode_all(&aac.full).expect("decode aac m4a");
-    assert_eq!(decoded.sample_rate, RATE);
-    let frames = decoded.frames();
-    let excess = frames.saturating_sub(TOTAL_FRAMES);
-    println!(
-        "[aac-m4a] encoder={}: decoded {frames} frames vs {TOTAL_FRAMES} in the source \
-         — +{excess} frames ({:.2} ms) of untrimmed encoder delay",
-        aac.encoder,
-        frames_ms(excess, RATE)
-    );
+    let mut cases = vec![(
+        String::from("as this runner's ffmpeg wrote it"),
+        m4a.aac.full.clone(),
+    )];
+    for muxing in AAC_MUXINGS {
+        cases.push((
+            format!("{muxing:?} muxing"),
+            aac_styled(m4a, muxing).full.clone(),
+        ));
+    }
+    for (what, path) in cases {
+        let decoded = AudioSource::decode_all(&path).expect("decode aac m4a");
+        assert_eq!(decoded.sample_rate, RATE);
+        assert_eq!(
+            decoded.frames(),
+            TOTAL_FRAMES,
+            "{what}: AAC must decode to exactly the source's length"
+        );
+        let src = AudioSource::open(&path).expect("open aac");
+        assert_eq!(src.total_frames(), Some(TOTAL_FRAMES as u64), "{what}");
+        assert_eq!(src.duration_ms(), Some(10_000), "{what}");
+
+        let steady = AAC_FRAME..TOTAL_FRAMES - AAC_FRAME;
+        let aligned = aac_error_vs_sine(&decoded.samples, steady.clone(), in_place);
+        let primed = aac_error_vs_sine(&decoded.samples, steady, behind_priming);
+        println!(
+            "[aac-m4a] {what} (encoder={}): {} frames; steady-state max |error| vs the \
+             source sine {aligned:.2e} unshifted, {primed:.2e} if the priming were \
+             still there (bound {AAC_STEADY_TOL:.2e})",
+            m4a.aac.encoder,
+            decoded.frames()
+        );
+        assert!(
+            aligned <= AAC_STEADY_TOL,
+            "{what}: AAC content is not the source sine ({aligned} > {AAC_STEADY_TOL})"
+        );
+        assert!(
+            primed > AAC_STEADY_TOL,
+            "{what}: the shifted comparison also passed, so this test would not \
+             notice the priming coming back"
+        );
+
+        // Hint-less probe: content-based, and the same trimmed length.
+        let bytes = std::fs::read(&path).expect("read aac bytes");
+        let mut src =
+            AudioSource::open_bytes(bytes).expect("m4a must probe with no extension hint");
+        let mut frames = 0usize;
+        while let Some(block) = src.next_block().expect("decode block") {
+            frames += block.len() / CHANNELS;
+        }
+        assert_eq!(frames, TOTAL_FRAMES, "{what}: open_bytes path must agree");
+    }
+}
+
+/// A file that declares no edit plays exactly as baz played every AAC file
+/// before it read edit lists: the whole media, priming at the head. baz
+/// trims only by what a file says, and this one says nothing.
+#[test]
+fn an_aac_m4a_without_an_edit_list_plays_untrimmed() {
+    let Some(m4a) = m4a_or_skip() else { return };
+    let path = &aac_styled(m4a, AacMuxing::NoEditList).full;
+    let decoded = AudioSource::decode_all(path).expect("decode aac m4a");
     assert_eq!(
-        frames,
-        TOTAL_FRAMES + AAC_UNTRIMMED_DELAY_FRAMES,
-        "AAC decode length changed: the documented gapless claim in \
-         baz_core::playback must be re-measured"
+        decoded.frames(),
+        TOTAL_FRAMES + AAC_PRIMING_FRAMES,
+        "no edit list: the media header's length, priming included"
     );
-
-    // Content: the sine is the source's, offset by exactly the delay. Compare
-    // over the steady state, one AAC frame in from each end.
-    let ch0 = channel(&decoded.samples, 0);
-    let mut aligned = 0.0f32;
-    let mut unaligned = 0.0f32;
-    for n in AAC_FRAME..TOTAL_FRAMES - AAC_FRAME {
-        let ideal = ideal_sample_at(RATE, n, 0.0);
-        aligned = aligned.max((ch0[n + AAC_UNTRIMMED_DELAY_FRAMES] - ideal).abs());
-        unaligned = unaligned.max((ch0[n] - ideal).abs());
-    }
-    println!(
-        "[aac-m4a] steady-state max |error| vs the ideal sine: {aligned:.2e} when \
-         shifted by {AAC_UNTRIMMED_DELAY_FRAMES} frames, {unaligned:.2e} unshifted \
-         (bound {AAC_STEADY_TOL:.2e})"
-    );
+    let steady = AAC_FRAME..TOTAL_FRAMES - AAC_FRAME;
+    let primed = aac_error_vs_sine(&decoded.samples, steady, behind_priming);
     assert!(
-        aligned <= AAC_STEADY_TOL,
-        "AAC content does not match the source when shifted by the measured \
-         delay ({aligned} > {AAC_STEADY_TOL})"
+        primed <= AAC_STEADY_TOL,
+        "the source sine must sit {AAC_PRIMING_FRAMES} frames in ({primed})"
     );
-    assert!(
-        unaligned > AAC_STEADY_TOL,
-        "the unshifted comparison also passed, so this test would not notice \
-         a delay change at all"
-    );
+}
 
-    // Hint-less probe, same as ALAC: content-based, and the same length.
-    let bytes = std::fs::read(&aac.full).expect("read aac bytes");
-    let mut src = AudioSource::open_bytes(bytes).expect("m4a must probe with no extension hint");
-    let mut frames = 0usize;
-    while let Some(block) = src.next_block().expect("decode block") {
-        frames += block.len() / CHANNELS;
+/// A hostile or unusable edit list costs the trim, never the file
+/// (ADR-0047, under ADR-0046's rule for hostile input). Each case below is
+/// the real ffmpeg-9-shaped fixture with one header field rewritten; each
+/// must open, decode to its end without an error, and play exactly the
+/// length the rule says — the whole media where the edit is unusable, and
+/// the media from the priming on where only its end is absurd. (An `elst`
+/// declaring more entries than it holds is not here: Symphonia refuses that
+/// file itself, before baz's reader has a say; the reader's own answer to it
+/// is in `playback::edit_list`'s tests.)
+#[test]
+fn a_hostile_edit_list_costs_the_trim_and_never_the_file() {
+    let Some(m4a) = m4a_or_skip() else { return };
+    let clean = std::fs::read(&aac_styled(m4a, AacMuxing::Ffmpeg9).full).expect("read fixture");
+    let field = |kind: &[u8; 4], body_offset: usize| {
+        clean.windows(4).position(|w| w == kind).expect("box") + 4 + body_offset
+    };
+    let media = (TOTAL_FRAMES + AAC_PRIMING_FRAMES).div_ceil(AAC_FRAME) * AAC_FRAME;
+    let cases: [(&str, usize, u32, usize); 5] = [
+        (
+            "an empty edit (media time -1)",
+            field(b"elst", 12),
+            u32::MAX,
+            media,
+        ),
+        (
+            "priming past the media's end",
+            field(b"elst", 12),
+            i32::MAX as u32,
+            media,
+        ),
+        ("a playback rate of zero", field(b"elst", 16), 0, media),
+        ("a movie timescale of zero", field(b"mvhd", 12), 0, media),
+        (
+            "a segment longer than the media",
+            field(b"elst", 8),
+            u32::MAX,
+            media - AAC_PRIMING_FRAMES,
+        ),
+    ];
+    for (what, at, value, expected) in cases {
+        let mut bytes = clean.clone();
+        bytes[at..at + 4].copy_from_slice(&value.to_be_bytes());
+        let mut src = AudioSource::open_bytes(bytes).unwrap_or_else(|e| panic!("{what}: {e}"));
+        let declared = src.total_frames();
+        let mut frames = 0usize;
+        while let Some(block) = src.next_block().unwrap_or_else(|e| panic!("{what}: {e}")) {
+            frames += block.len() / CHANNELS;
+        }
+        assert_eq!(frames, expected, "{what}");
+        assert_eq!(declared, Some(expected as u64), "{what}: declared length");
     }
-    assert_eq!(frames, decoded.frames(), "open_bytes path must agree");
 }
 
 /// Gapless (ALAC): two `.m4a` files through the engine reconstruct the
@@ -2115,75 +2446,140 @@ fn gapless_alac_m4a_bit_exact() {
     );
 }
 
-/// Gapless (AAC): two `.m4a` files through the engine play cleanly and the
-/// gap is exactly the untrimmed delay of the *second* track — measured here
-/// at the seam so the number in the docs is enforced end to end, not just at
-/// the decoder.
+/// Gapless (AAC): two `.m4a` files through the engine join **with no gap**
+/// — the source length exactly, the second track's music starting on the
+/// frame the first track's ends — in both muxing shapes.
 ///
-/// This is the honest AAC story: the engine's own splice is still
-/// bookkeeping-only (nothing is dropped, nothing is duplicated), but the
-/// second file arrives with [`AAC_UNTRIMMED_DELAY_FRAMES`] frames of encoder
-/// priming in front of its music, and that is audible as a short gap. FLAC,
-/// WAV, ALAC and LAME-tagged MP3 have none.
+/// The joint is lossy-accurate, not bit-exact, and the second file's onset
+/// just after it is not asserted against the sine at all: it is the
+/// encoder's, and in the file ([`AAC_ONSET_FRAMES`]). What baz owns is
+/// asserted: the exact length, the music right up to the joint and after the
+/// onset on the one continuous sine (so neither file's music moved — a lost
+/// or doubled priming moves the whole second half), and no step across the
+/// joint that a gap or an overlap would make ([`AAC_JOINT_STEP_FACTOR`]).
 #[test]
-fn gapless_aac_m4a_carries_the_measured_delay() {
+fn gapless_aac_m4a_joins_without_a_gap() {
     let Some(m4a) = m4a_or_skip() else { return };
-    let aac = &m4a.aac;
-    let p1 = AudioSource::decode_all(&aac.part1).expect("decode aac part1");
-    let p2 = AudioSource::decode_all(&aac.part2).expect("decode aac part2");
-    let expected = p1.frames() + p2.frames();
+    for muxing in AAC_MUXINGS {
+        let styled = aac_styled(m4a, muxing);
+        let mut sink = OfflineSink::with_capacity(TOTAL_FRAMES * CHANNELS);
+        let report = run_playlist(
+            &[styled.part1.clone(), styled.part2.clone()],
+            test_config(),
+            &mut sink,
+        )
+        .expect("run playlist");
+        assert_eq!(report.stream_rate, RATE);
+        assert_eq!(
+            report.track_start_frames,
+            vec![0, SPLIT_FRAME],
+            "{muxing:?}"
+        );
+        assert_eq!(
+            sink.samples().len(),
+            TOTAL_FRAMES * CHANNELS,
+            "{muxing:?}: two AAC halves must play back as exactly the source length"
+        );
 
-    let mut sink = OfflineSink::with_capacity(expected * CHANNELS);
-    let report = run_playlist(
-        &[aac.part1.clone(), aac.part2.clone()],
-        test_config(),
-        &mut sink,
-    )
-    .expect("run playlist");
-    assert_eq!(report.stream_rate, RATE);
-    assert_eq!(report.track_start_frames, vec![0, p1.frames()]);
-    // The engine itself neither drops nor duplicates: output is exactly the
-    // two decodes concatenated.
-    assert_eq!(
-        sink.samples().len(),
-        expected * CHANNELS,
-        "engine output must be exactly the two decoded lengths concatenated"
-    );
-
-    // Each track carries the delay, so the total overshoots the source by
-    // twice it. That is the number a two-track AAC album pays.
-    let gap_ms = frames_ms(AAC_UNTRIMMED_DELAY_FRAMES, RATE);
-    assert_eq!(
-        expected,
-        TOTAL_FRAMES + 2 * AAC_UNTRIMMED_DELAY_FRAMES,
-        "each AAC track must carry exactly one untrimmed delay"
-    );
-
-    // The seam: the second track's music starts `delay` frames after the
-    // boundary, so the source sine resumes there and not at the boundary.
-    let ch0 = channel(sink.samples(), 0);
-    let seam = p1.frames() + AAC_UNTRIMMED_DELAY_FRAMES;
-    let mut worst = 0.0f32;
-    for n in SPLIT_FRAME + AAC_FRAME..TOTAL_FRAMES - AAC_FRAME {
-        worst = worst.max((ch0[seam + n - SPLIT_FRAME] - ideal_sample_at(RATE, n, 0.0)).abs());
+        let out = sink.samples();
+        let before = aac_error_vs_sine(out, AAC_FRAME..SPLIT_FRAME, in_place);
+        let onset = aac_error_vs_sine(out, SPLIT_FRAME..SPLIT_FRAME + AAC_ONSET_FRAMES, in_place);
+        let after = aac_error_vs_sine(
+            out,
+            SPLIT_FRAME + AAC_ONSET_FRAMES..TOTAL_FRAMES - AAC_FRAME,
+            in_place,
+        );
+        let ch0 = channel(out, 0);
+        let step = max_adjacent_delta(&ch0[SPLIT_FRAME - AAC_FRAME..SPLIT_FRAME + AAC_FRAME]);
+        let step_bound = sine_adjacent_bound(RATE) * AAC_JOINT_STEP_FACTOR;
+        println!(
+            "[gapless-aac] {muxing:?} (encoder={}): output={} frames (the source's, no gap); \
+             max |error| vs the one continuous sine: {before:.2e} up to the joint, \
+             {after:.2e} after the second file's onset (bound {AAC_STEADY_TOL:.2e}); the \
+             onset itself {onset:.2e} (its encoder's, not asserted); largest step \
+             across the joint {step:.4} (bound {step_bound:.4})",
+            m4a.aac.encoder,
+            out.len() / CHANNELS
+        );
+        assert!(
+            before <= AAC_STEADY_TOL,
+            "{muxing:?}: the first track's music is not the source sine up to the joint ({before})"
+        );
+        assert!(
+            after <= AAC_STEADY_TOL,
+            "{muxing:?}: the second track's music is not the source sine continued ({after})"
+        );
+        assert!(
+            step <= step_bound,
+            "{muxing:?}: a step of {step} across the joint (bound {step_bound}): a gap or a click"
+        );
     }
-    println!(
-        "[gapless-aac] encoder={}: output={} frames = source {} + 2x{} delay; \
-         per-track gap {AAC_UNTRIMMED_DELAY_FRAMES} frames ({gap_ms:.2} ms at {RATE} Hz); \
-         second track's steady-state max |error| vs the source sine once the delay is \
-         skipped: {worst:.2e} (bound {AAC_STEADY_TOL:.2e}). FLAC/WAV/ALAC gap: 0.",
-        aac.encoder, expected, TOTAL_FRAMES, AAC_UNTRIMMED_DELAY_FRAMES,
-    );
-    assert!(
-        worst <= AAC_STEADY_TOL,
-        "second AAC track is not the source audio offset by the delay: \
-         max error {worst} exceeds {AAC_STEADY_TOL}"
-    );
+}
+
+/// baz's AAC decode **is ffmpeg's** — the encoder's own project's decoder,
+/// reading the same edit list — to within float rounding, from the first
+/// frame. This is the external reference for the trim: the sine comparisons
+/// above prove the music is in the right place, and this proves the frames
+/// baz discards are the frames ffmpeg discards. Compared over the frames both
+/// emit, because the two disagree about the *end* and baz is the one that is
+/// right: ffmpeg before 9 ignores the edit's end and plays the padding, and
+/// ffmpeg 9 trusts a millisecond segment to the frame, so on a file ffmpeg 8
+/// wrote it cuts up to a millisecond of music that the media header says is
+/// there (baz's rule: [`baz_core::playback::edit_list::MovieEdits::trim`]).
+#[test]
+fn aac_m4a_decodes_to_what_ffmpeg_itself_decodes() {
+    let Some(m4a) = m4a_or_skip() else { return };
+    for muxing in AAC_MUXINGS {
+        let styled = aac_styled(m4a, muxing);
+        for (what, path, frames) in [
+            ("full", &styled.full, TOTAL_FRAMES),
+            ("part2", &styled.part2, TOTAL_FRAMES - SPLIT_FRAME),
+        ] {
+            let ours = AudioSource::decode_all(path).expect("decode").samples;
+            assert_eq!(ours.len(), frames * CHANNELS, "{muxing:?} {what}");
+            let out = Command::new("ffmpeg")
+                .args(["-hide_banner", "-loglevel", "error", "-i"])
+                .arg(path)
+                .args(["-f", "f32le", "-ac", "2", "-"])
+                .output()
+                .expect("run ffmpeg");
+            assert!(out.status.success(), "ffmpeg decode of {}", path.display());
+            let theirs: Vec<f32> = out
+                .stdout
+                .chunks_exact(4)
+                .map(|b| f32::from_le_bytes(b.try_into().expect("four bytes")))
+                .collect();
+            let millisecond = (RATE as usize).div_ceil(1000) * CHANNELS;
+            assert!(
+                theirs.len() + millisecond > ours.len(),
+                "{muxing:?} {what}: ffmpeg emitted {} samples, more than a millisecond \
+                 short of baz's {}",
+                theirs.len(),
+                ours.len()
+            );
+            let worst = ours
+                .iter()
+                .zip(&theirs)
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0f32, f32::max);
+            println!(
+                "[aac-vs-ffmpeg] {muxing:?} {what}: baz {} frames, ffmpeg {} frames; max \
+                 |difference| over the frames both emit {worst:.2e} (bound \
+                 {AAC_VS_FFMPEG_TOL:.2e})",
+                ours.len() / CHANNELS,
+                theirs.len() / CHANNELS
+            );
+            assert!(
+                worst <= AAC_VS_FFMPEG_TOL,
+                "{muxing:?} {what}: baz's decode is not ffmpeg's (max |difference| {worst})"
+            );
+        }
+    }
 }
 
 /// A mixed `.m4a` queue (ALAC then AAC) runs end to end: the two MP4 codec
-/// paths coexist in one session and the totals are each format's own
-/// documented length, no crash and no cross-contamination.
+/// paths coexist in one session and each plays its music's exact length, no
+/// crash and no cross-contamination.
 #[test]
 fn mixed_m4a_queue_plays_through() {
     let Some(m4a) = m4a_or_skip() else { return };
@@ -2194,10 +2590,7 @@ fn mixed_m4a_queue_plays_through() {
         .expect("decode aac part2")
         .frames();
     assert_eq!(lossless_frames, SPLIT_FRAME);
-    assert_eq!(
-        lossy_frames,
-        TOTAL_FRAMES - SPLIT_FRAME + AAC_UNTRIMMED_DELAY_FRAMES
-    );
+    assert_eq!(lossy_frames, TOTAL_FRAMES - SPLIT_FRAME);
 
     let total = lossless_frames + lossy_frames;
     let mut sink = OfflineSink::with_capacity(total * CHANNELS);
@@ -2306,16 +2699,15 @@ fn video_first_mp4_plays_its_audio_track() {
     assert_eq!(decoded.sample_rate, RATE);
     assert_eq!(
         decoded.frames(),
-        TOTAL_FRAMES + AAC_UNTRIMMED_DELAY_FRAMES,
-        "the audio track must decode in full (AAC's untrimmed delay included)"
+        TOTAL_FRAMES,
+        "the audio track must decode to exactly its music, by its own edit list"
     );
     // It is the right audio, not the video track misread as samples.
-    let ch0 = channel(&decoded.samples, 0);
-    let mut worst = 0.0f32;
-    for n in AAC_FRAME..TOTAL_FRAMES - AAC_FRAME {
-        worst =
-            worst.max((ch0[n + AAC_UNTRIMMED_DELAY_FRAMES] - ideal_sample_at(RATE, n, 0.0)).abs());
-    }
+    let worst = aac_error_vs_sine(
+        &decoded.samples,
+        AAC_FRAME..TOTAL_FRAMES - AAC_FRAME,
+        in_place,
+    );
     println!(
         "[video-first-mp4] audio track decoded: {} frames, steady-state max |error| \
          vs the source sine {worst:.2e} (bound {AAC_STEADY_TOL:.2e})",
@@ -2349,6 +2741,57 @@ fn seek_into_alac_m4a_is_sample_exact() {
         );
     }
     println!("[seek alac-m4a] sample-exact at 0/1/3000/9999 ms");
+}
+
+/// Seeking an edited AAC file lands on the music, near the head and near the
+/// tail, in both muxing shapes — **sample-exactly**.
+///
+/// The seek pre-rolls by the declared priming: the reader is sent that many
+/// frames early and the decoder's warm-up is discarded, exactly as at open.
+/// AAC-LC carries nothing from one frame to the next but the overlap one
+/// decoded frame rebuilds, so what comes back is bit-for-bit the unseeked
+/// decode's tail — the bar ALAC and FLAC are held to. A cold decoder would
+/// instead put a damaged first frame at every seek target. The remaining
+/// length is the source's remainder to the frame, which proves the edit's
+/// end held after the seek, and the content is the source sine there.
+#[test]
+fn seek_into_aac_m4a_lands_on_the_music_near_the_head_and_the_tail() {
+    let Some(m4a) = m4a_or_skip() else { return };
+    for muxing in AAC_MUXINGS {
+        let path = &aac_styled(m4a, muxing).full;
+        let reference = AudioSource::decode_all(path)
+            .expect("reference decode")
+            .samples;
+        assert_eq!(reference.len(), TOTAL_FRAMES * CHANNELS);
+        assert_samples_eq(
+            &decode_from(path, 0),
+            &reference,
+            &format!("{muxing:?}: a seek to 0 decodes what an open does"),
+        );
+        for position_ms in [1u64, 20, 5_000, 9_900, 9_990, 9_999] {
+            let target = (position_ms * u64::from(RATE) / 1000) as usize;
+            let got = decode_from(path, position_ms);
+            assert_eq!(
+                got.len(),
+                (TOTAL_FRAMES - target) * CHANNELS,
+                "{muxing:?}: seek to {position_ms} ms must leave exactly the remaining frames"
+            );
+            assert_samples_eq(
+                &got,
+                &reference[target * CHANNELS..],
+                &format!("{muxing:?}: decode after seek to {position_ms} ms"),
+            );
+            let content =
+                aac_error_vs_sine(&got, target.max(AAC_FRAME)..TOTAL_FRAMES - AAC_FRAME, |n| {
+                    n.checked_sub(target)
+                });
+            assert!(
+                content <= AAC_STEADY_TOL,
+                "{muxing:?}: seek to {position_ms} ms is not the source sine there ({content})"
+            );
+        }
+        println!("[seek aac-m4a] {muxing:?}: sample-exact at 0/1/20/5000/9900/9990/9999 ms");
+    }
 }
 
 /// Decode-ahead: track N+1 is demonstrably decoded while track N is still

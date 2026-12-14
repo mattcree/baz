@@ -160,9 +160,6 @@ actually hit. The complete set, with the reasoning, is in
   project has refused elsewhere, so those files are absent rather than
   shown-and-broken. It reopens the day a beta tester says they have Opus files,
   so [say so](https://github.com/mattcree/baz/issues).
-- **AAC albums are not gapless.** About 23 ms of silence at each track
-  boundary, because the format's own trim data is not readable here. Every
-  other format baz plays is trimmed.
 - **A folder you delete leaves its records on the wall.** Deliberate: an
   unmounted NAS and a deleted folder look identical from the filesystem, and
   wiping a present listener's library to tidy a stale row is the worse failure.

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       run_fuzz:
-        description: Run the six five-minute discovery fuzz targets
+        description: Run the seven five-minute discovery fuzz targets
         required: false
         type: boolean
         default: true
@@ -383,7 +383,7 @@ jobs:
       # under this exact pair of flags on all three known inputs. Left at the
       # default this job is permanently red for one written-down condition, and
       # a permanently red job is a job nobody reads, which would cost the other
-      # five targets their audience.
+      # six targets their audience.
       #
       # Note it is not `-malloc_limit_mb=0`: zero means *"use rss_limit_mb"*,
       # not *"off"*.
@@ -408,9 +408,9 @@ jobs:
       # parsers, and a panic inside them is upstream's by decision (ADR-0040
       # §4: a contained panic is still a panic to libFuzzer, whose hook aborts
       # before `catch_unwind` runs). A job that is red for a written-down
-      # upstream condition is a job nobody reads, and the five targets that
+      # upstream condition is a job nobody reads, and the six targets that
       # are baz's own to keep green would lose their audience. Its findings
-      # are annotated and its artifacts uploaded; baz's own five fail the job.
+      # are annotated and its artifacts uploaded; baz's own six fail the job.
       - run: |
           failed=""
           upstream=""

@@ -51,6 +51,14 @@ Every release is built from a tag by CI, gated on the full test suite — see
 
 ### Fixed
 
+- **AAC albums are gapless.** An AAC file says in its header where its music
+  starts and stops (the edit list), and baz now plays exactly that: the
+  ~23 ms of encoder warm-up at the head of every track is gone, and so is the
+  up-to-23 ms of padding at the tail that files from ffmpeg 9 and later carry. Two
+  tracks of an album now join with no gap, a track's length is its music's,
+  and seeking lands on the sample asked for. A file that does not declare its
+  warm-up that way, including HE-AAC, plays as before. (ADR-0047.)
+
 - **An output that stops taking audio now fails the track, not baz.** A stream
   the operating system had already reported as broken went on being fed, and
   the progress bar advanced over silence with nothing said. The engine now

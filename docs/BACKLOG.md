@@ -1104,9 +1104,37 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   channel is needed before a second front end or a remote transport.
 - **FLAC-in-MP4 is labelled ALAC** — lofty exposes no MP4 codec discriminator,
   so bit depth is the proxy. Wrong name, right fidelity tier, vanishingly rare.
-- **AAC has no gapless trim** (symphonia limitation) — documented per format in
-  `playback/mod.rs` rather than papered over. (Vorbis, added later, *is*
-  exactly trimmed: Ogg granule positions are sample counts.)
+- ~~**AAC has no gapless trim**~~ **Fixed 2026-12-14 (item 116,
+  [ADR-0047](adr/0047-aac-plays-by-its-edit-list.md)).** baz reads the MP4
+  edit list Symphonia parses and ignores, and trims both ends by it. What is
+  left, each playing exactly as before (the whole media, priming included):
+  - **HE-AAC is not trimmed.** Its decoder runs at half the container's
+    rate, so the edit (in container frames) would need rescaling, and so
+    would the seek path, which already mixes the two units (`frames_seen` is
+    set from a container timestamp after a seek). Doing both needs an HE-AAC
+    fixture, and no CI runner's ffmpeg can make one: `libfdk_aac` is
+    non-free, and Fedora's `fdk-aac-free` cannot do SBR.
+  - **`iTunSMPB`-only files are not trimmed.** A file that declares its
+    priming only in iTunes' free-form tag, with no usable edit list. It is a
+    string parse of a tag Symphonia already reads into metadata; it waits on a
+    real file that needs it.
+  - **Fragmented MP4 and edit lists other than one rate-1 segment** are
+    treated as absent.
+- **Locally, the toolbox's `cargo-deny` is not CI's.** The `baz-dev` toolbox
+  has 0.20.2, installed by hand; CI's `cargo-deny-action@v2` builds 0.22.2.
+  0.20.2 also fails `advisories` on three unmaintained notices CI's version
+  does not raise for a transitive crate: `zvariant`, `zbus_names` and
+  `zvariant_derive` (RUSTSEC-2026-0370/-0371/-0372). zbus 6 folded them into
+  itself, so the cure is a zbus 5 → 6 migration of the MPRIS service. Pinning
+  `cargo-deny` in `scripts/toolbox-setup.sh` would make the two agree; until
+  then, run CI's version (`cargo install cargo-deny@0.22.2 --locked`, or its
+  release binary) before calling `deny` green.
+- **`gapless_mp3_no_gap_bounded_boundary` depends on the LAME build.** With the
+  BtbN static ffmpeg 9.1 as the fixture encoder, its splice edge measures
+  0.155 against a 0.08 bound and its settled error 4.85e-3 against 1.6e-3.
+  Homebrew's and gyan.dev's 9.1, which CI uses, pass. Not chased on
+  2026-12-14 (outside item 116); the bound is a fixture bound, and it should
+  say which encoders it was measured on.
 ## Asked for on 2026-08-20, not yet built
 
 - ~~**Installers for every platform, and an answer for updating.**~~

@@ -202,4 +202,5 @@ Shipped and on `main`, or closed. What shipped is in `CHANGELOG.md`.
 - **113.** [the lane keeps what it heard live across a regroup](briefs/113-lane-keeps-what-heard-live-across-regroup.md) — Done 2026-09-03
 - **114.** [a crossfade crosses every seam](briefs/114-crossfade-crosses-every-seam.md) — Done 2026-09-03
 - **115.** [size and shape are two controls](briefs/115-size-shape-are-two-controls.md) — Done 2026-09-03
+- **116.** [CI is green again, and AAC plays by its edit list](briefs/116-ci-green-and-aac-gapless.md) — Done 2026-12-14
 - [Should baz play Opus?](briefs/opus.md) — Closed 2026-08-10 on evidence (the public-beta scope in [`briefs/phases.md`](briefs/phases.md)); reopens if a beta tester asks
