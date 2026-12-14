@@ -25,7 +25,7 @@ dirs = "6"          # XDG config/data dir lookup for config + library DB (MIT OR
 # affordances (evidence in crates/baz/src/seek.rs). All three are feature
 # flags on a dependency already here — no new crates. (MIT)
 iced = { version = "0.14", features = ["advanced", "image", "tokio"] }
-ab_glyph = "0.2.32" # rasterise cached generated jewel-case inserts (MIT OR Apache-2.0)
+ab_glyph = "0.2.33" # rasterise cached generated jewel-case inserts (MIT OR Apache-2.0)
 # Thumbnail decode + downscale; jpeg/png only — the two formats cover art
 # ships in practice (see crates/baz/src/art.rs). (MIT OR Apache-2.0)
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
@@ -45,7 +45,7 @@ rustfft = "6.4"     # local CLAP mel-spectrogram preprocessing (MIT OR Apache-2.
 # Durable library store (MIT; libsqlite3-sys MIT, SQLite itself public
 # domain). `bundled` compiles SQLite from source so no system library or
 # -dev package is needed on any platform.
-rusqlite = { version = "0.39", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"     # library error types (MIT OR Apache-2.0)

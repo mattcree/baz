@@ -107,6 +107,15 @@ Every release is built from a tag by CI, gated on the full test suite — see
   unwind, so it was not reachable, and a green advisory check is how the next
   real one gets noticed.
 
+- **The library's bundled SQLite is 3.54.1** (`rusqlite` 0.41,
+  RUSTSEC-2026-0459), which no longer returns stale memory when a database is
+  opened beside a `-wal` file of a different page size. The update check's
+  TLS stack (`rustls` 0.23.49, `rustls-webpki` 0.103.17, `webpki-roots`
+  1.0.12) takes six advisories, among them a handshake downgrade and two
+  distrusted roots. `tokio` (RUSTSEC-2026-0386) and `serde_json`
+  (RUSTSEC-2026-0649, -0650, -0659) take theirs, and seven yanked releases
+  are replaced. `trash` 5.4 drops the unmaintained `chrono` for `jiff`.
+
 ### Development
 
 - **Something constructs an `App`.** `App::headless` builds the shell without
