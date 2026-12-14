@@ -3,7 +3,7 @@
 //! # It was a popover, then a rail panel, and is a place again for unsaved runs
 //!
 //! ADR-0016 moved the queue out of the right-hand rail and into a 360 px card
-//! floating over the wall, anchored to the bar it describes. ADR-0022 removed
+//! floating over the wall, anchored to the bar it describes. ADR-0033 removed
 //! every side surface baz had — the owner's verdict on the pair was *"I really
 //! hate the way queue and selected albums appear"* — so the queue became a
 //! **place**, at the width of the window.

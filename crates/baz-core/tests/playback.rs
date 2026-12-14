@@ -1263,7 +1263,7 @@ fn mp3_decoded_length_is_exact() {
 ///
 /// `playback::source::probe` builds that registry by hand rather than calling
 /// `symphonia::default::get_probe()`, so that the raw-ADTS demuxer is left out
-/// (ADR-0040 §2.5). Everything the default registry contained and baz still
+/// (ADR-0046 §2.5). Everything the default registry contained and baz still
 /// wants has to be put back explicitly, and `Id3v2Reader` is the one that is
 /// not a format reader and so is easy to forget — forget it and MP3
 /// ReplayGain silently stops working, with every other test in this file

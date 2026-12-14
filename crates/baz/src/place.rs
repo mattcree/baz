@@ -1,6 +1,6 @@
 //! Which **place** the window is showing — and there is nothing else.
 //!
-//! ADR-0006 layer 1 — pure, iced-free, unit-tested — and after ADR-0022 the
+//! ADR-0006 layer 1 — pure, iced-free, unit-tested — and after ADR-0033 the
 //! *whole* of baz's surface model:
 //!
 //! > **The window holds one place at a time, with the returns lane to its left
@@ -39,7 +39,7 @@
 //! ADR-0016 named four kinds — place, inspector, popover, bar — and reduced
 //! three rail tenants to one column plus a float. The owner rejected the
 //! survivors: *"I really hate the way queue and selected albums appear… I hate
-//! the sidebar."* ADR-0022 records the argument; what it costs this module is
+//! the sidebar."* ADR-0033 records the argument; what it costs this module is
 //! two new members and one deleted sibling apiece:
 //!
 //! - **`Album(id)`** takes over from `selection.rs`, which held *which album
@@ -67,7 +67,7 @@
 //! # The cost this model has that the last one did not
 //!
 //! Comparing two records is a **round trip**: wall → album → wall → album,
-//! where the inspector made it two clicks and no navigation. ADR-0022 states
+//! where the inspector made it two clicks and no navigation. ADR-0033 states
 //! it as the price rather than hiding it, and the mitigation lives on the
 //! shelf rather than here — the wall keeps its scroll and marks the record you
 //! last opened, so the return leg is *return* and not *re-find*.

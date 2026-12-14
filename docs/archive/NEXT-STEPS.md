@@ -1,10 +1,12 @@
+> **Historical record.** This plan is kept as it stood; it is not current. The live queue is [`docs/WORK.md`](../WORK.md).
+
 # baz — Next Steps
 
 > Concrete, ordered, with acceptance criteria. Standards in `ENGINEERING.md`;
 > vision in `VISION.md`; deliberate deferrals in `BACKLOG.md`; what actually
 > landed in `CHANGELOG.md`; what the owner asked for and where it got to is
 > `BACKLOG.md`'s *What the owner asked for*. **What to do next is
-> [`WORK.md`](WORK.md)** — start there.
+> [`WORK.md`](../WORK.md)** — start there.
 > **This file is a record, last updated 2026-08-10, of the plan that carried
 > the project to its first release.** It is not maintained. `v0.1.0` was
 > tagged on 2026-08-14 and `v0.5.0` on 2026-08-23; the counts below are as
@@ -26,7 +28,7 @@ chapter's reasoning lives:
 |---|---|---|
 | Engine: gapless, seek, bit-perfect, ReplayGain, volume, exclusive output | shipped | ADR-0004/0007/0009/0011/0012/0013/0015 |
 | Library: several roots, refresh, unavailable-folder honesty, picker | shipped | ADR-0022, ADR-0025 |
-| Interface: places, motion, group keys, search ranking, the index rail | shipped | ADR-0016–0022, design 01–07 |
+| Interface: places, motion, group keys, search ranking, the index rail | shipped | ADR-0016–0021, ADR-0033 (numbered 0022 then), design 01–07 |
 | Playback model, named and stated | shipped | ADR-0023, design 08–09 |
 | Playlists: `.m3u8` files, page, panel, sleeves, one transfer gesture | shipped | ADR-0024, design 08–09 |
 | Controls, iconography, the strip budget | shipped | ADR-0026, design 10 |

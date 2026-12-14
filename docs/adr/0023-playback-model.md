@@ -17,7 +17,7 @@
 > `play_from`/`JumpTo` path described below. Album, playlist and implicit-list
 > tiles use the same rule. Labelled Play controls and menu verbs remain direct.
 > This changes only how intent reaches the model: the list, cursor, queue and
-> engine protocol are untouched. ADR-0022's 2026-08-12 amendment owns the
+> engine protocol are untouched. ADR-0033's 2026-08-12 amendment owns the
 > shared selection state and timing.
 
 > **Amendment (2026-08-10) — shuffle is a property of the player, and it is a
@@ -189,7 +189,7 @@
 [`docs/design/08-playback-and-playlists.md`](../design/08-playback-and-playlists.md)
 §1–§3 · changes no engine command and no protocol message — every gesture here
 compiles to ADR-0014's existing vocabulary · confirms and names semantics that
-shipped piecemeal across ADR-0014, ADR-0016 and ADR-0022 · answers the owner's
+shipped piecemeal across ADR-0014, ADR-0016 and ADR-0033 · answers the owner's
 question *"if I just click a track from any album… is it enqueuing that album
 and starting from that song?"* on the record · sibling of
 [ADR-0024](0024-playlists.md)

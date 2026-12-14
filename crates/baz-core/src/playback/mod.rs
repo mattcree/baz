@@ -363,7 +363,7 @@ pub enum PlaybackError {
     Decode(#[from] symphonia::core::errors::Error),
 
     /// A decoder **panicked** on this file rather than returning an error
-    /// (ADR-0040).
+    /// (ADR-0046).
     ///
     /// Distinct from [`Self::Decode`] on purpose, and the distinction is the
     /// whole point of the variant: `Decode` is a parser saying *these bytes

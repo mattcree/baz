@@ -2,7 +2,7 @@
 
 **Status**: accepted (2026-08-09) · **supersedes the no-dialog clause of
 ADR-0022 §8** · closes `docs/BACKLOG.md`'s *"Music folders are typed, not
-picked"*
+picked"* (now in `docs/archive/backlog-closed-entries.md`)
 
 ## Context
 

@@ -96,7 +96,7 @@ the reader guess the vocabulary and its order without reading it?*:
 | GENRE | ~~names~~ → **initials** on the A–Z frame | keep, vocabulary changed — names are unguessable and elide into unaimable dots; spellings are an alphabet, and a letter jumps to the first genre spelled with it (`rail::genre`; `genre-initials-*.png`) |
 
 Rejected: dropping the rail for any key (it is the wall's only scroll
-affordance since ADR-0022 deleted the scrollbar), and keeping genre names
+affordance since ADR-0033 deleted the scrollbar), and keeping genre names
 (the failed vocabulary was the problem, not the rail). ADR-0019 §4's refusal
 to invent a taxonomy stands: an absent `B` states a fact about spellings.
 

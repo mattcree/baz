@@ -879,7 +879,7 @@ pub(crate) fn pinned_band<'a>(
 ///
 /// # It is the wall's scroll affordance, and now it is the only one
 ///
-/// ADR-0022 deleted the wall's scrollbar. The rail already did every job a bar
+/// ADR-0033 deleted the wall's scrollbar. The rail already did every job a bar
 /// does — it says where you are (the current shelf in [`theme::MEDIUM`] at full
 /// paper), it jumps (a press), and it does the one thing a bar cannot: it names
 /// the place it is taking you to. Two vertical strips against the same edge,

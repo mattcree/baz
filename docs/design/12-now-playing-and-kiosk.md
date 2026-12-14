@@ -188,7 +188,7 @@ Two further postures, not refusals but settled:
 
 - **Places are the whole surface model.** *"The window holds one place at a
   time, and the now-playing bar is in every one of them"*
-  (`0022-places-and-nothing-else.md:74–75`, `place.rs:6–7`). Five members
+  (`0033-places-and-nothing-else.md:74–75`, `place.rs:6–7`). Five members
   today; adding a sixth is cheap, and adding a *kind* is not.
 - **Nothing in the bar changes size as playback moves**
   (`bottom_bar.rs:74–86`) — the reserved-slot promise, tested. Whatever this
@@ -209,7 +209,7 @@ network, and needs no new engine work unless the last column says so.
 | Format, bit depth, sample rate, duration | the condition report (`FLAC · 16-bit · 44.1 kHz`), system §9 | record page |
 | **The signal path** — source rate, output rate, whether baz converts and why, whether it holds the device exclusively, and whether any gain stage touches the samples | `Event::SignalPath` → `PlayerState::signal` (`player.rs:1034–1041`); `SignalChain` (`protocol.rs:931`) is `Direct` / `Converting{reason}` / `Exclusive{conversion}`; `VolumePath` (`protocol.rs:1048`) is `Unity` / `SoftwareGain` / `DeviceAttenuator` | **Partly.** `signal_note()` (`player.rs:2048`) renders the converting case and the word `bit-perfect`. **`signal_path()` — the whole reading — is dead code in non-test builds** (`player.rs:2016–2027`), kept deliberately, with the reason in the annotation: *"a diagnostics readout is ADR-0009's next step"* |
 | ReplayGain, track and album, tag-read or baz-measured | ADR-0013 / ADR-0015; `replaygain.rs` | Settings, record page |
-| **The history ledger** — plays, skips, first played, last played, total delivered | `TrackHistory` (`history/read.rs:140–159`), folded from `history.tsv` by `History::read` | **Only as the PLAYED group key.** The other permitted surface — the card's *"PLAYED — N times since YYYY"* — **lost its home when ADR-0022 deleted the inspector** |
+| **The history ledger** — plays, skips, first played, last played, total delivered | `TrackHistory` (`history/read.rs:140–159`), folded from `history.tsv` by `History::read` | **Only as the PLAYED group key.** The other permitted surface — the card's *"PLAYED — N times since YYYY"* — **lost its home when ADR-0033 deleted the inspector** |
 | The queue as proportional segments with record breaks, and where the playhead is in it | `NeedleBar` / `NeedleEntry` (`player.rs:516–552`), already hit-tested by the bar's needle | bar, at 2 px |
 | What this run came from | `queue_provenance()` (`player.rs:1722`) — *"from Sunday Morning.m3u"* | Queue place summary |
 | What follows this track | `continuation_note()` (`player.rs:1695`) — *"then 2 albums · 1:58:00 left"* | bar, third line |
@@ -413,10 +413,10 @@ output rate, no resampling)"* (`research/05-personas.md:35`) — has been
 served a two-word note in a 96 px slot while the whole answer sat in memory
 with a `dead_code` annotation on it.
 
-**ADR-0022 created the vacancy.** The refusals ledger permits the history
+**ADR-0033 created the vacancy.** The refusals ledger permits the history
 ledger exactly three surfaces, and one of them is *"the inspector card
 ('PLAYED — N times since YYYY', plus a column of date stamps)"*
-(the product's standing rule). ADR-0022 deleted the inspector. The permission
+(the product's standing rule). ADR-0033 deleted the inspector. The permission
 survived its surface; the fact has had nowhere to stand since.
 
 So the surface is not being invented to satisfy a brief. **It is the room
@@ -461,7 +461,7 @@ they want opposite things: the far field wants very few, very large
 statements; the near field wants controls and detail. A single composition
 serves both if, and only if, the near-field material is **already in the
 window and already learned** — which it is, because the bar is in every place
-(ADR-0022) and the listener has used it forty times a session.
+(ADR-0033) and the listener has used it forty times a session.
 
 So the resolution §5 and §6 are built on:
 
@@ -1631,7 +1631,7 @@ With the transport gone (§6), the answer is short, and it is the test of whethe
 | The **needle** at `edge` wide | The bar's is the full window at 2 px. This one is a control you can actually hit from a chair | **Yes** — already hit-tested (`player.rs:527–531`) |
 | The **field** | Nothing in the bar is ambient | No |
 | The **meter** | Nothing in baz measures level in real time at all (§9) | No |
-| The **feed** | Nothing in baz surfaces the ledger since ADR-0022 deleted the inspector (§1) | No |
+| The **feed** | Nothing in baz surfaces the ledger since ADR-0033 deleted the inspector (§1) | No |
 | The **run** at `RUN_MEASURE` | The bar states the run as one clipped line and a 2 px needle. This is the list, editable | **Yes** — every gesture `Place::Queue` had (§6.4) |
 
 Two of these seven exist today, two are being enlarged, and three are new. That
@@ -1692,8 +1692,8 @@ a session rather than by a copy of it that exists in one place.
 
 ### 6.1 The bar itself: in it, unchanged
 
-ADR-0022's second rule — *"the bar is in every place, unchanged, and it is the
-only thing that is"* (`0022-places-and-nothing-else.md:91`) — **is not amended
+ADR-0033's second rule — *"the bar is in every place, unchanged, and it is the
+only thing that is"* (`0033-places-and-nothing-else.md:91`) — **is not amended
 here.** The kiosk is a place; the bar is in it; the transport, the needle, the
 volume and the doors all work exactly as they do everywhere else.
 
@@ -1703,7 +1703,7 @@ The alternatives were weighed and each fails on a named rule:
 |---|---|
 | **Hover-revealed transport** | Refused outright: *"no control's only affordance is hover"* (the product's standing rule). ADR-0028 has just re-confirmed that this entry outranks a quietness preference, and it is the mitigation for a toolkit with no accessibility tree — which is precisely the wrong thing to trade for a tidier picture. Doc 10 §6.3 already lists it as refused rather than merely rejected |
 | **A bar re-laid for this place** (drop the wall label, keep the transport) | A bar that changes shape per place is a bar you cannot learn. Doc 10 §4.4's finding stands: *"the transport a listener uses forty times a session does not move a pixel under this study."* The ratchet's permitted move — replacing a slot with a better statement of the same fact — is about the bar's own evolution, not about the bar becoming five bars |
-| **No bar, plus a kiosk-local transport** | Two transports in one product, and the second one unlearned. It also re-opens every arithmetic ADR-0022 settled |
+| **No bar, plus a kiosk-local transport** | Two transports in one product, and the second one unlearned. It also re-opens every arithmetic ADR-0033 settled |
 | **No bar, no transport** | S1's listener cannot pause the music from the screen they are looking at |
 
 ### 6.2 The one duplication that survives, and why it is not the transport's
@@ -2321,7 +2321,7 @@ quoting rather than paraphrasing:
 **The finding: F1 is not near the line — it is the permitted item, verbatim.**
 The entry enumerates three permitted surfaces and one of them is *"PLAYED — N
 times since YYYY"*. F1 is that string. And §1 established that this permission
-**lost its home** when ADR-0022 deleted the inspector: the fact has been
+**lost its home** when ADR-0033 deleted the inspector: the fact has been
 permitted and homeless since. So the feed is not asking for a new licence; it is
 the room an existing one has been waiting for.
 
@@ -3586,7 +3586,7 @@ exceeds L 0.22; a cover with no chroma yields the room rather than a grey wash.
 > **What shipped is `kiosk_scale` itself and its one consumer, `run_w`** —
 > `views::now_playing`, on the owner's *"wider screens"* report, because that
 > was a queued beta blocker and the type scale is a 1.0 kiosk surface
-> (`docs/WORK.md`'s scope). The placard, the feed and the needle are **not**
+> (the beta scope, now `docs/briefs/phases.md`). The placard, the feed and the needle are **not**
 > scaled and no size token moved, so `the_type_scale_is_identity_below_720`
 > below is still unwritten and still the gate for the rest of this step.
 > `kiosk_scale` lives in `views::now_playing` rather than `theme` for the same
@@ -3607,7 +3607,7 @@ F1–F11 as a `Fact` enum with one formatter each, the fixed cycle (§8.2), the
 **`Event::PlayRecorded` subscription** so the count is current — the one piece of
 new plumbing, since `PlayRecorded` has no consumer in `crates/baz` today.
 
-*Ships*: the ledger's permitted card gets the home it lost when ADR-0022 deleted
+*Ships*: the ledger's permitted card gets the home it lost when ADR-0033 deleted
 the inspector (§1), and `signal_path()` stops being dead code.
 *Test*: a record with no history yields F3 and never a dash; the cycle contains
 only facts the record has; **no formatter emits a total, an aggregate over

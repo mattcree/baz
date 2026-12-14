@@ -1,6 +1,6 @@
 # Escape answers the well on the first press
 
-**2026-08-17.** Backlog, *No keyboard route out of the search field*, second
+**2026-08-17.** Backlog (now `docs/archive/backlog-closed-entries.md`), *No keyboard route out of the search field*, second
 bullet: **<kbd>Esc</kbd> takes two presses to peel a query you are still
 typing.**
 

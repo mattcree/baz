@@ -212,7 +212,7 @@
 //! # Layers
 //!
 //! Two keys move between what is on screen, and each one names exactly one
-//! *place* — there being nothing else left to name (ADR-0022). There were
+//! *place* — there being nothing else left to name (ADR-0033). There were
 //! three; the third is dealt with below.
 //!
 //! <kbd>Ctrl</kbd>+<kbd>U</kbd> goes to **Now playing** — *up next*, which is
@@ -238,7 +238,7 @@
 //! twins**, which is a stronger legality than the construction it replaces.
 //!
 //! What it reaches is its fourth home: a queue *panel* in the right-hand rail,
-//! then a popover anchored to the bar, then a **place** of its own (ADR-0022),
+//! then a popover anchored to the bar, then a **place** of its own (ADR-0033),
 //! and now the other half of the place that was already showing the cursor
 //! (`docs/design/12-now-playing-and-kiosk.md` §3.4).
 //!
@@ -251,7 +251,7 @@
 //! **<kbd>Ctrl</kbd>+<kbd>B</kbd> is gone.** It hid the album inspector and
 //! brought it back — the sidebar reflex from every editor written this decade —
 //! and it earned its modifier by being the *layout* key, the one that changed
-//! how much room the shelf got. ADR-0022 removed every side surface baz had, so
+//! how much room the shelf got. ADR-0033 removed every side surface baz had, so
 //! there is no layout to change and no sidebar to toggle. The key is left
 //! **unbound** rather than given something else to do: a reflex that survives a
 //! redesign pointing at a new meaning is worse than one that simply stops.
@@ -1147,7 +1147,7 @@ mod tests {
     ///
     /// It hid the album inspector and brought it back, and it earned its
     /// modifier by being *the layout key* — the one that changed how much room
-    /// the shelf got. Doc 07 §5.3 retired it when ADR-0022 left no sidebar to
+    /// the shelf got. Doc 07 §5.3 retired it when ADR-0033 left no sidebar to
     /// hide: *"a reflex that survives a redesign pointing at a new meaning is
     /// worse than one that stops."*
     ///

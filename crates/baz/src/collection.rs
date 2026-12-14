@@ -562,7 +562,7 @@ pub(crate) struct Shelf {
     pub(crate) search_viewport_h: f32,
     /// **The record the wall was last left for**, if any. This remains the
     /// wall's navigation anchor; [`Self::selection`] separately owns the
-    /// visible/actionable selection restored by ADR-0022's 2026-08-12
+    /// visible/actionable selection restored by ADR-0033's 2026-08-12
     /// amendment. Explicitly opening a record updates both facts, while
     /// selecting one without opening updates only the latter.
     ///
@@ -1142,7 +1142,7 @@ impl Shelf {
     /// what makes it one key rather than two: with a query you are choosing
     /// from what you typed, and without one you are choosing what you last
     /// opened ([`Shelf::opened`] — the mark the wall carries where a selection
-    /// used to be, ADR-0022).
+    /// used to be, ADR-0033).
     ///
     /// The ranked answer is [`vm::top_match`] (ADR-0021), **filtered through
     /// the wall**: an album is only played if it is on screen. In practice the
@@ -1554,7 +1554,7 @@ impl Shelf {
     /// the grid is what the covers hang in.
     ///
     /// It used to have a third term — whatever the album inspector was taking
-    /// at this instant — and losing it is the plainest thing ADR-0022 did to
+    /// at this instant — and losing it is the plainest thing ADR-0033 did to
     /// this file: **the wall's width is now a property of the window and
     /// nothing else**, so no press anywhere in the product can re-hang the
     /// collection. The `reflow`, the width tween, the panel's lagging album and
@@ -2986,7 +2986,7 @@ impl Shelf {
     /// Two elements in one column, and that is the whole of it. It held a
     /// three-way `row!` — the wall at an explicit width, a hairline, and the
     /// inspector behind a reveal viewport — because the grid had to survive a
-    /// column arriving beside it over 150 ms. ADR-0022 deleted the column, so
+    /// column arriving beside it over 150 ms. ADR-0033 deleted the column, so
     /// the wall takes the window and nothing is beside it.
     pub(crate) fn view<'a>(
         &'a self,

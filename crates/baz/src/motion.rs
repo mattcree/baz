@@ -3,7 +3,7 @@
 //!
 //! ADR-0006 layer 1 — pure, iced-free, unit-tested — and shaped deliberately
 //! like `shelf::GridHold` was — this codebase's first answer to "a rule that
-//! needs a clock", and one ADR-0022 deleted along with the reflow it deferred.
+//! needs a clock", and one ADR-0033 deleted along with the reflow it deferred.
 //! The pattern outlived it. The whole rule is arithmetic over an [`Instant`]
 //! the caller supplies, so every one of it can be exercised without a window and
 //! without waiting.
@@ -80,7 +80,7 @@ pub const INK: Duration = Duration::from_millis(90);
 /// # Two of ADR-0020's five have no subject any more
 ///
 /// **§2.2, the queue popover's 140 ms fade and 8 px rise**, and **§2.4, the
-/// album inspector's 150 ms width**, are both deleted by ADR-0022 along with
+/// album inspector's 150 ms width**, are both deleted by ADR-0033 along with
 /// the surfaces they moved: there is no popover to arrive and no column to
 /// widen. Neither is *forbidden* — the ADR that permitted them is not
 /// reversed — they simply have nothing left to animate, and a `Duration`
@@ -848,7 +848,7 @@ mod tests {
     /// The durations ADR-0020 §2 names, pinned so an edit has to argue with the
     /// decision rather than with a number.
     ///
-    /// **Three of the five, and the other two are named as gone.** ADR-0022
+    /// **Three of the five, and the other two are named as gone.** ADR-0033
     /// deleted the queue popover and the album inspector, so §2.2's 140 ms
     /// arrival and §2.4's 150 ms width have no surface to move; neither is
     /// forbidden, and if either surface ever returns its number returns with

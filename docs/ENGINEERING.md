@@ -1,6 +1,6 @@
 # baz — Engineering Standards
 
-> The quality bar for all code in this project. Written before the first line of code, deliberately. Companion to `VISION.md`; the concrete plan is in `NEXT-STEPS.md`.
+> The quality bar for all code in this project. Written before the first line of code, deliberately. Companion to `VISION.md`; the ordered queue is `WORK.md` (the first plan, `NEXT-STEPS.md`, is in `archive/`).
 
 ## Principles
 

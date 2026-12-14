@@ -146,7 +146,7 @@ whole of their value:
 | A gesture-breaking reflow | The collapse is the only press that lands outside the wall, so no wall gesture can be in flight (§2.4) |
 | Arbitration state | None: there is nothing to arbitrate between (§2.1) |
 
-**ADR-0022's foundational sentence changes**, and that is stated rather
+**ADR-0033's foundational sentence changes**, and that is stated rather
 than slipped in. *"The window holds one place at a time"* becomes:
 
 > **The window holds one place at a time, with the returns lane to its left
@@ -342,7 +342,7 @@ column.
 `window_w − INDEX_LANE_W` (`app.rs:4108–4110`). A lane that takes width
 makes it `window_w − SIDEBAR − INDEX_LANE_W`, so **collapsing re-hangs the
 grid**, and re-hanging the grid is precisely the gesture-breaking reflow
-that was one of the five findings. ADR-0022 celebrated deleting the
+that was one of the five findings. ADR-0033 celebrated deleting the
 machinery that existed to survive it — *"the reflow, the width tween, the
 panel's lagging album, the grid hold, the double-click detector and the
 `ColumnHoldTick` subscription all existed to make a re-hang survivable;
@@ -381,7 +381,7 @@ double-click landed on a different record
 to survive it). The collapse control is in the lane's foot. Nothing on the
 wall is mid-gesture when it is pressed, because the press is not on the
 wall. The double-click it could break does not exist any more anyway
-(ADR-0022 removed it structurally), and the one wall gesture that spans
+(ADR-0033 removed it structurally), and the one wall gesture that spans
 frames — the drag — starts on rows, not tiles (`drag.rs`).
 
 **Three details make it feel controlled rather than random**, and they are
@@ -435,7 +435,7 @@ legible as one class. Recorded rather than skipped, because a design that
 only cites the guidance agreeing with it is not citing guidance.
 
 `Ctrl+B` returns as the accelerator. Doc 07 §5.3 deleted it because *"its
-subject was a sidebar that no longer exists"*, and ADR-0022 left it unbound
+subject was a sidebar that no longer exists"*, and ADR-0033 left it unbound
 deliberately — *"a key that survives a redesign pointing at a new meaning
 is worse than one that stops."* Its subject has returned, and its meaning
 is the one it always had, so the key returns with it and the reflex every
@@ -612,7 +612,7 @@ Two things the panel did that must not be lost, and where they land:
   message a tile sends (`AlbumClicked`) or the panel's row sent
   (`OpenPlaylist`). Getting *back to what is playing* remains the bar's
   now-playing block, which is a different question with a different owner
-  (ADR-0022).
+  (ADR-0033).
 
 ---
 
@@ -908,7 +908,7 @@ record, `app.rs:1054–1061`), pointed at *sound-now*.
 **Against it**: three meanings for one press on the product's most-pressed
 object; `Ctrl`-click is the platform's add-to-selection chord, and the wall
 may one day have a selection; and it is a second meaning for a press, which
-is what ADR-0022 pointed away from when it aimed any return of one-press
+is what ADR-0033 pointed away from when it aimed any return of one-press
 sound at the shift-click stack.
 
 **For it**: W1 (*put on an album*) is band A and is the product's home

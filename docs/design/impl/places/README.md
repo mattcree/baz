@@ -1,4 +1,4 @@
-# ADR-0022 — places, and nothing else
+# ADR-0033 — places, and nothing else
 
 Every frame here is the **real binary**, rendered headless by
 [`capture.sh`](capture.sh) with all six XDG redirections from

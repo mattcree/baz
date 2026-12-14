@@ -154,7 +154,7 @@ use crate::replaygain::{ReplayGainReader, ReplayGainTags, field_of_key};
 ///
 /// This is `symphonia::default::register_enabled_formats` with a single
 /// omission: **`AdtsReader`, the raw-ADTS demuxer.** The reasoning is
-/// ADR-0040 §2.5, and it starts from what a probe *is*. `Probe::format`
+/// ADR-0046 §2.5, and it starts from what a probe *is*. `Probe::format`
 /// identifies a stream by searching its bytes for a registered marker, not by
 /// trusting the extension — so every registered reader is a parser that
 /// arbitrary bytes can reach, whatever the file is called. ADTS's marker is a
@@ -218,7 +218,7 @@ fn probe() -> &'static Probe {
 /// Run one call into Symphonia, turning a **panic** inside it into
 /// [`PlaybackError::DecoderPanicked`].
 ///
-/// This is the boundary ADR-0040 draws. A file on a listener's disk is
+/// This is the boundary ADR-0046 draws. A file on a listener's disk is
 /// arbitrary bytes, the parsers that read it are third-party, and a panic in
 /// one of them is not a file that will not play — it is the decode thread
 /// dying, which stops the music and leaves the engine with a track it can
@@ -228,7 +228,7 @@ fn probe() -> &'static Probe {
 /// **What it does not cover, and cannot.** An oversized *allocation* is not an
 /// unwind: `vec![0u8; n]` for an `n` the allocator refuses calls
 /// `handle_alloc_error`, which aborts the process outright. That failure is
-/// symphonia's to bound and ADR-0040 says why baz does not shadow it here.
+/// symphonia's to bound and ADR-0046 says why baz does not shadow it here.
 ///
 /// **`panic = "abort"` defeats this**, so no profile in `Cargo.toml` may set
 /// it; `unwinding_is_what_makes_the_containment_work` fails if one does.
@@ -963,7 +963,7 @@ mod tests {
         assert!(!recoverable_packet_error(&SymphoniaError::ResetRequired));
     }
 
-    /// The containment does what ADR-0040 §2 says: a panic out of a decoder
+    /// The containment does what ADR-0046 §2 says: a panic out of a decoder
     /// becomes an error, and an ordinary error is left alone.
     ///
     /// The mechanism is tested here rather than through a file, and the reason

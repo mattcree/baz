@@ -160,7 +160,7 @@ twin twice over, so it is taught exactly where shift-click is taught.
 
 **Against**: three meanings for one press on the product's most-pressed
 object; `Ctrl`-click is the platform's add-to-selection chord and the wall
-may one day have a selection; ADR-0022 pointed any return of one-press
+may one day have a selection; ADR-0033 pointed any return of one-press
 sound at the shift-click stack rather than at a second meaning for a press.
 
 **For**: W1 *put on an album* is band A and is the product's home intent;

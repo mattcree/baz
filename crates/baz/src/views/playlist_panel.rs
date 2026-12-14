@@ -11,7 +11,7 @@
 //! overlaying without reflow — and one thing no place can have:
 //! **simultaneity**. Collecting is two-surface work: the source (wall, page,
 //! queue) and the destination must be on screen at once, and a place model
-//! cannot show two things at once (ADR-0022 says so itself). The panel
+//! cannot show two things at once (ADR-0033 says so itself). The panel
 //! *receives*; it does not display a selection, which is what the dead column
 //! did and what places do better.
 //!

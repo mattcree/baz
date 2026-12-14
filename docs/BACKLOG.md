@@ -3,6 +3,12 @@
 > Deliberate deferrals, in one place. Everything here was consciously *not* done,
 > with the reason. Roadmap-level scope lives in `VISION.md`; this is the list of
 > known gaps and promises. Updated 2026-08-22.
+>
+> **Closed entries leave this file.** A shipped or closed entry moves verbatim
+> to `docs/archive/` (`backlog-<date-or-topic>.md`); what shipped is in
+> `CHANGELOG.md`. The entries closed before 2026-12-14 are in
+> [`archive/backlog-closed-entries.md`](archive/backlog-closed-entries.md).
+> *What the owner asked for* keeps every ask with its fate, shipped or not.
 
 ## What the owner asked for
 
@@ -214,7 +220,7 @@ Newest first. Each was asked for in conversation and is now in the product.
 | *"after clicking Play album it should go to Now playing"* | **A confirmed start-and-show transition.** Explicit `Play album`, search album Play, Enter's album result and item 1's album double-click all use one request path. Accepted queue and Play commands arm the destination; only a matching engine `TrackStarted` opens Now Playing. Empty albums, refused commands, an exhausted wholly unplayable run and engine closure cancel or never arm it, so the interface cannot answer failure with an empty playback claim. ADR-0023's 2026-08-12 start-confirmation amendment. |
 | *"when we start to type a search it should show the search component"* / *"arrow keys should allow us to select up and down"* / *"when selecting a track, we should be able to use right and left to go to play \| enqueue"* / *"consider the search more like a dropover so it can appear anywhere we are in the app, but it searches mostly just tracks and albums, and it's all just scrollable"* | **One app-wide keyboard chooser.** Type-anywhere opens ranked Tracks then Albums over the unchanged place in one virtualized scroller. Up/Down clamp and auto-reveal an explicit search-only selection; Left/Right choose a track's action; Enter confirms. The heading teaches the full key grammar and no answer is preselected. The second action is `Add to playlist` over a saved playlist page and `Enqueue` elsewhere. Play and album Open complete the chooser; Esc, the clear mark and click-outside clear it. Albums retain explicit Play/Open plus select-then-activate, and no secondary entity entered the surface. ADR-0036's 2026-08-12 amendment and interaction correction; design 09 §5. |
 | *"maybe we could put the search in the top bar?"* / *"I think we should move the search up into the top bar"* | **The sole full `Search library` well is resident in app-bar zone 2.** Its lane and narrow-strip copies are removed at every width; the Library body no longer filters under it. The 232 px field and 16 px seam spend 248 px of the measured 304 px slack, leaving 56 px at the minimum window. Its live result card starts below the bar so the query, count and clear mark remain usable while it stands. Place and width changes preserve the one app-wide query/selection rather than duplicating or hiding it. ADR-0040's 2026-08-12 amendment. |
-| *"can we make it a double click operation to start playing anything? in other words, one click selects and highlights, but it requires a double click to start playing"* | **One content-selection state machine across every playable tile and row.** A first click highlights without navigating or sounding; a second matching click within the shared 400 ms interval plays an album/list, needle-drops an album/search/list track, or jumps in Queue. Explicit labelled `Play` and `Open` controls remain direct, and a selected tile keeps them visible for touch/no-hover access. Enter activates the current selection outside search; Space remains play/pause. Selection's paper wash/ring is deliberately distinct from amber playback truth. Select-then-activate tiles and rows keep the default cursor; the pointing hand is reserved for named navigation links such as artist and album labels. iced 0.13 exposes no platform click count or double-click setting, so the interval lives in one module ready for the 0.14 migration rather than being copied into components. ADR-0022's 2026-08-12 amendment; ADR-0023; ADR-0024; design 08. |
+| *"can we make it a double click operation to start playing anything? in other words, one click selects and highlights, but it requires a double click to start playing"* | **One content-selection state machine across every playable tile and row.** A first click highlights without navigating or sounding; a second matching click within the shared 400 ms interval plays an album/list, needle-drops an album/search/list track, or jumps in Queue. Explicit labelled `Play` and `Open` controls remain direct, and a selected tile keeps them visible for touch/no-hover access. Enter activates the current selection outside search; Space remains play/pause. Selection's paper wash/ring is deliberately distinct from amber playback truth. Select-then-activate tiles and rows keep the default cursor; the pointing hand is reserved for named navigation links such as artist and album labels. iced 0.13 exposes no platform click count or double-click setting, so the interval lives in one module ready for the 0.14 migration rather than being copied into components. ADR-0033's 2026-08-12 amendment; ADR-0023; ADR-0024; design 08. |
 | *"one of our final tasks should be to update our README and include screenshots. a real public facing view of the app and its features. with an icon and stuff."* · *"can we get the README sorted"* | **A public-facing README**, deliberately the last item before the tag so that it describes what actually ships. The icon in the header from `packaging/icons/`; **four screenshots, every one re-shot** — and the two that were already committed were **false**, because the app bar added a 41 px band and `capture.sh`'s click coordinates predated it, so the `Play` press missed the tile overlay and the store page's hero was a wall captioned `Nothing playing`. `home.png` and `playlist.png` are new, the playlist **built by hand in the running app** through each tile's own `Add to…` rather than dropped into the folder as a file, and the wall moved `dense` → `compact` because ADR-0028's second amendment had made `dense` narrower than the fixture's longest caption (`Marguerite Vance-Lindqvist ·`, cut mid-line). **The keyboard table is derived from `crates/baz/src/keys.rs`, not edited** — the old one was wrong nine ways, including two chords it never listed. **Known limitations are a section rather than an omission**, all of `BACKLOG.md`'s listener-visible gaps plus ADR-0040's unguarded allocation. `docs/screenshots/capture.sh` |
 | *"make sure we say inspired by foobar but not a spiritual successor as they are different"* | **The claim is corrected everywhere it was made**, because it is the first sentence a stranger reads. `README.md` now says what baz took from foobar2000 — the posture that your files are the point — and says plainly that it is not foobar2000 and is not trying to be: different platform, different decade, and its own opinions about the interface. `docs/VISION.md` in three places (*"in the spirit of"*, *"inherits … while fixing its three great weaknesses"*, *"what we're succeeding"*), and **ADR-0002**, where the claim originated — amended with the correction rather than rewritten, since an ADR is a record of what was decided. The Flathub metainfo and the desktop entry never made the claim and still do not |
 | *"it shows me 'where's your music' which has no browse function and it also tells me the schema version is version 8 if I pick any directory"* | **A distinct state, because the setup screen was answering the wrong question** (ADR-0041, `docs/design/impl/blocked-library/`). Both symptoms he names were the stale binary he happened to run — `Browse…` shipped after it and its `SCHEMA_VERSION` predated 8 — **so nothing in the shipped product was broken, and the failure *mode* was the defect.** One line turned every failure to open the library into the first-run screen, so a correctly-refused database from a *newer* baz was reported as *you have no library*, and every door on that screen led back into the same refusal — which is exactly the loop *"if I pick any directory"* describes. It is now a statement: what happened, **that your music and your playlists are untouched**, the two version numbers, where the file is, and that the newer baz opens it unchanged. **The data was verified before the words were chosen** — `Library::open` now reads `user_version` before it sets a pragma, and a test opens a stamped database three times and compares its bytes. One escape hatch, fenced three ways: it **renames** rather than deletes, it is never the default, and the first press only reveals what a new index costs (the ADDED dates — the `first_seen_ns` loss recorded below). **Related, and done in the same change**: the two release binaries (`target/release/` from the host, `target/tb/release/` from the toolbox) are indistinguishable to anyone looking for an executable, and he reached for the obvious one; `docs/DEVELOPMENT.md` now says which is which and why |
@@ -653,196 +659,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
 
 ## Known gaps in shipped features
 
-- ~~**Search folds case and nothing else, so `and` never finds `&`.**~~
-  **Shipped 2026-08-17** (`docs/WORK.md` item 80). `Index::search_fold`
-  lowercases *and* rewrites `&` to `and`, applied to the haystack and the
-  needle alike, so `Day & Night` answers `day and night` and the reverse. The
-  entry below is kept for the reasoning. *(The owner, 2026-08-17: "can we make sure our search treats 'and' as & or and…
-  because I searched for a song which used the ampersand which wasn't found by
-  searching with the word.")*
-
-  `Index::ranked` builds its needle with `query.to_lowercase()` and matches
-  against titles folded the same way. `Day & Night` and `day and night` are
-  therefore different strings, and so are every `Simon & Garfunkel`,
-  `Earth, Wind & Fire` and `Above & Beyond` in a library that spells them the
-  way the sleeve does.
-
-  **Wanted:** one fold, applied to both sides, that treats `&` and `and` as
-  the same token. Worth doing as a *token* rule rather than a substring
-  replace — `Sand` must not become `S&`, and `R&B` must not become `Rand B`.
-  The same fold is the natural home for two neighbours already known to bite:
-  punctuation between words (`R.E.M.` against `REM`) and accents
-  (`Beyoncé` against `Beyonce`), which the module docs already admit are
-  folded by `to_lowercase` alone.
-
-- ~~**A named extreme can be the analyser's worst reading rather than the
-  library's.**~~ **Shipped 2026-08-19.** All three wanted forms are built.
-  The extremes step a hundredth in from each end (shipped earlier); tempo now
-  folds octave errors into a 60–180 BPM felt band before anything ranks it
-  (`baz_vibe::Features::FELT_LOW` states the evidence and the cost); and a
-  reading below one BPM is treated as the absence it is
-  (`Features::tempo_detected`) and dropped from the quantiles, the median and
-  both named ends.
-
-  **The margin alone was not enough, which is why the fold mattered.** 206 of
-  his 5 076 tracks read 0.0 BPM, and a hundredth of 5 076 is 50 — inside that
-  block — so the shipped block still named a detection failure as the slowest
-  record he owns. On the same library it now reads:
-
-  | | before | after |
-  |---|---|---|
-  | Slowest | *(a 0.0 BPM reading)* | DJ Yoda — Lonely Piano, 91 |
-  | Fastest | Frank Zappa — Stevie's Spanking, 180 | The Andrews Sisters — The Jumpin' Jive, 178 |
-  | p05–p95 | 91–167 | 98–165 |
-  | median | 127 | 128 |
-
-  The median barely moves, which is the point: 54 tracks were above 180 BPM
-  and the fold only reaches those. The entry below is kept for the reasoning.
-
-  *Originally: written up as `docs/WORK.md` item 79, which the owner named the
-  most important thing outstanding.* *(The owner, 2026-08-17: "the 'what baz heard' classified Day &
-  Night by thundercat as the fastest… it really isn't.")*
-
-  He is right, and the cause is measurable. The top of the tempo ranking on
-  his own 5 076-track library:
-
-  ```text
-  194.9  Thundercat — Day & Night
-  192.2  Walk On By
-  191.5  Maurice Jarre — Lara's Theme (Swing Version)
-  191.4  Orlando di Lasso — Matona mia cara
-  190.6  Klára Körmendi — Childish Chatter, for piano
-  ```
-
-  A Renaissance madrigal and a solo piano miniature are not at 190 BPM. These
-  are **octave errors** — beat trackers routinely report double or half the
-  felt tempo, and the top of an argmax ranking is exactly where they collect.
-  The bottom is worse in its own way: the three slowest read `0.0`, which is a
-  detection failure rather than a tempo.
-
-  **And the inconsistency is mine.** The same block already states the tempo
-  *range* as p05–p95, precisely so one bad reading cannot describe a library —
-  and then names the extremes with an argmin and an argmax, which is the one
-  place a single bad reading gets a sentence to itself.
-
-  **Wanted, in order of confidence:**
-
-  1. **Name the extremes from a robust rank**, not the end. The record at the
-     2nd percentile is still *the quiet end of your library* and cannot be one
-     misdetection.
-  2. **Fold tempo into a sane band** (roughly 60–180 BPM) by halving or
-     doubling before anything ranks it, which is what beat-tracking libraries
-     do and what would make the tempo axis itself better as well as the
-     reading.
-  3. **Drop `0.0` from consideration**, since it is an absence and not a
-     measurement.
-
-  This is the *check me* framing working exactly as designed
-  (`docs/design/24-what-baz-heard.md` §2): the block named a record, its owner
-  knew in one second it was wrong, and the analysis is what has to answer.
-
-- ~~**Right-clicking in a playlist resets the scroll position.**~~
-  **Shipped 2026-08-17** (`docs/WORK.md` item 81). The suspicion below was
-  close and not quite right: nothing rebuilt the list. iced diffs the widget
-  tree **by position**, so a stack level that existed only while a layer was
-  open moved every widget beneath it one level down the moment the menu
-  appeared — and a scrollable that moves levels is a new scrollable, at the
-  top. Every floating layer is stacked always, empty at rest. *(The owner, 2026-08-17.)* Not diagnosed. Suspicion is that opening the context menu
-  rebuilds the list and the scrollable comes back at the top rather than at
-  the offset it was holding — the same shape as the bugs the `scroll_offset`
-  fields on other places exist to prevent. Reproduce first: right-click deep
-  in a long playlist and watch whether the offset survives the menu opening,
-  the menu closing, and an action taken from it.
-
-- ~~**Now Playing should fit its content, and the heart should belong to
-  it.**~~ **Shipped 2026-08-17** (`docs/WORK.md` item 82), and revisited twice
-  since on his word: the placard fits its content up to the measure, the
-  heart's slot is mirrored by an empty one so the *title* lands on the
-  composition's axis rather than the title-and-heart pair, and the title is set
-  at the display rung and fitted with a visible ellipsis. *(The owner, 2026-08-17: "can you make the now-playing fit the content up to
-  a max width and ensure the heart is snapped to the right hand side of that
-  box so it doesn't appear to be off on its own.")*
-
-  The block takes the full measure whatever is in it, so the favourite mark
-  ends up against the window's edge with a stretch of nothing between it and
-  the title it belongs to — it reads as a control of the *page* rather than of
-  *this song*. **Wanted:** the block sized to its content up to a maximum, and
-  the heart against the right edge of that box, so proximity says what it is
-  attached to.
-
-- **A library's own spread is measured, known, and never shown.** **Shipped
-  2026-08-16** — both wanted forms, evidence in
-  `docs/design/impl/what-baz-heard/`. *(The owner,
-  2026-08-16: "so we're sort of making a determination based on my music pool?
-  that there are certain signals that stand out way more than others? is there
-  a way to make that available to users on a per-library basis?")*
-
-  Yes to both halves, and the second is nearly free — everything needed is
-  already in the analysis store.
-
-  Measured on the owner's own 5 076 analysed tracks, the p05–p95 span of each
-  drawn dimension, as a share of the widest one in **that** library:
-
-  | dimension | span | in real units where they exist |
-  |---|---|---|
-  | Texture | 100% | |
-  | Tempo | 96% | 91 → 167 BPM |
-  | Dynamics | 65% | |
-  | Energy | 53% | |
-  | Brightness | 51% | |
-
-  **The caveat is load-bearing and this entry is worthless without it.** Those
-  are raw bliss features in different units — spectral flatness against
-  loudness variance — so the column does *not* say texture is twice as useful
-  as brightness. Comparing dimensions against each other needs a perceptual
-  normalisation nobody here has. What it does support is comparing **one
-  dimension across libraries**, and spotting the degenerate case: a collection
-  of solo piano has no meaningful brightness axis, and a DJ set has no
-  meaningful tempo axis.
-
-  **And it exposes something about the rank axis worth stating.** A rank axis
-  spreads whatever it is given across the full −2…+2 by construction — that is
-  exactly why the line is always fillable, and why it fixed the *"dots aren't
-  following my line"* failure. The cost is that **every dimension looks
-  equally responsive whether or not the library varies on it at all.** Draw a
-  tempo curve over a library with one tempo and the dots follow the line
-  perfectly while the music does not change. Nothing on screen could tell you.
-
-  **Both wanted forms are built**, per `docs/design/24-what-baz-heard.md`:
-
-  1. **The degenerate axes are named.** Opened, a line whose dimension this
-     collection barely varies in says so in the alert voice —
-     *your music barely varies in brightness — this line will move the list
-     very little.* The threshold is measured rather than judged:
-     `cargo run -p baz-vibe --bin vibe-spread` puts the narrowest
-     genuinely-varying axis of a real 5 076-track library at 0.392, and
-     `FLAT_AXIS` is 0.12.
-  2. **A "what Baz heard" reading** stands on the door, where the hour was
-     paid for: the quietest, loudest, slowest and fastest records **by name**,
-     the tempo range in BPM, and how many of them have never been played. Not
-     a dashboard — a few lines, and every one of them either checkable against
-     a record the listener knows or actionable.
-
-  What is deliberately **not** there is the cross-dimension comparison this
-  entry's own table warns about: *most varied in texture, least in
-  brightness* is arithmetic over incommensurable units, and it stayed out.
-
-  **Also not there, and this one was built first and then measured out.** A
-  mood that a library cannot answer saying so on its own tile is the obvious
-  sibling of the flat-axis flag, and it does not work: on a library holding
-  no gregorian chant, no bagpipes and no gamelan, those requests draw pools
-  of 175, 246 and 187 against the six real moods' 157–252, and `gregorian
-  chant` returns the highest similarity of the lot. CLAP text-audio
-  similarities are not comparable across prompts — the same wall
-  `crates/baz-vibe/src/bin/word-probe.rs` hit three times — and *does this
-  library contain X* is exactly a cross-prompt question. Reproduce with
-  `vibe-spread STORE "gregorian chant" ...`.
-
-  Related: `docs/design/23-the-three-dimensions.md` asks whether the semantic
-  step earns its place at all. If it does not, this becomes the main evidence
-  that the listening step did anything — which is the argument for having
-  built it first.
-
 - **Listening produces numbers, not tags — and the two are one short step
   apart.** *(The owner, 2026-08-16: "should we show tags on the tracks? does
   that exist in terms of our 'listen to my music' step? does it allow us to
@@ -882,58 +698,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   analysis is worth something to somebody who never composes. That needs the
   measurements to be reachable outside `vibe::State`, which today they are
   not.
-
-- ~~**A song whose drive is not mounted looks exactly like one that
-  plays.**~~ **Shipped 2026-08-17.** Every track surface — a record's page, a playlist,
-  the queue, favourites, a draft — draws such a row dimmed and says
-  *· drive not connected* beside its title. Dimmed **and** worded, because a
-  reading that rested on telling two inks apart is the one thing nothing in
-  this product may do; and beside the title rather than instead of it, because
-  what the row *is* has not changed, only whether you can play it.
-
-  **The knowing was already here**, which is the part worth recording. This
-  entry said *"the hard part is not the badge, it is knowing"* and asked for a
-  root-level answer on the rescan clock. `Shelf::unavailable` has been exactly
-  that all along: cleared at the start of every pass, filled by the folders
-  that pass could not walk, so it describes the latest attempt and clears
-  itself when the drive comes back. The first attempt at this shipped a
-  second probe on the same clock before noticing — `crate::reach` is what
-  survived, and it is now only the join, a path-prefix test a row can afford
-  per frame.
-
-  *(The owner, 2026-08-16: "we need to show beside songs when they are not
-  available due to the drive not being loaded or being removed.")*
-
-  baz keeps a row for every track it has scanned, and it is right to: an
-  unplugged disk or an unmounted share is a **temporary** absence, and the
-  scanner's four positive-evidence gates exist precisely so that a missing
-  root never prunes the index. But the library says nothing about it. Every
-  row looks playable, search returns them, a playlist containing them looks
-  whole, and the only way to find out is to press one and meet a decode
-  failure in the health log — which is the wrong end of the interaction.
-
-  It matters more here than in most players because the owner's own library
-  lives on an SMB share reached through gvfs: *every* track is one unmount
-  away from this state, and the same is true of anyone with an external drive.
-
-  **Wanted:** a per-row reading — beside the row rather than instead of it,
-  and carrying its meaning in more than a colour — that says this file is not
-  reachable right now. Plus the honest consequences: an unavailable track is
-  not queued by *Play album*, a playlist says how many of its songs are
-  currently reachable, and the reading clears itself when the drive comes
-  back.
-
-  **The hard part is not the badge, it is knowing.** Answering it per row per
-  frame means a `stat` per visible track, which is exactly the kind of
-  per-frame filesystem work the wall must never do — and on a network mount a
-  `stat` on a dead share can block for seconds. So this needs a *root-level*
-  answer (is this root reachable, once, on a schedule) that rows read for
-  free, with the five-minute rescan that already exists as the natural clock.
-  Design that first; the mark is easy once the fact is cheap.
-
-  Related, and deliberately separate: `Library::forget_paths` and the Settings
-  prune flow already handle the **permanent** case, and must not be reached by
-  this one — a share that is merely unmounted has not been deleted.
 
 - **The window's frame is keyboard-reachable; the collection is not yet.**
   **Half shipped 2026-08-19.** `crates/baz/src/focus.rs` is the missing
@@ -1008,14 +772,8 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   if the semantic system does not beat the random control, the next work is
   engine quality rather than interface.
 
-- **A skipped file has no name anywhere a listener can see it.** **Closed
-  2026-08-13.** Each `ScanEntry::Failed` path and reason now enters the bounded
-  health history behind the app-bar bell; the terminal line remains diagnostic
-  parity rather than the only listener-facing route. The prior count-only
-  status line cost an album: fourteen Frank Zappa MP3s sat outside a 3 735-file
-  library with no visible explanation. The log remains bounded and non-modal.
 - **A corrupt file can still make Symphonia reserve gigabytes, and that is
-  upstream's bound to take.** *(Decided 2026-08-10, ADR-0040 §1. The **panics**
+  upstream's bound to take.** *(Decided 2026-08-10, ADR-0046 §1. The **panics**
   the same sweep found are fixed — baz stopped registering the raw-ADTS
   demuxer it never needed, §2.5, and contains an unwind out of the parsers it
   does use, §2. This entry is only the allocation.)* Metadata buffers are
@@ -1056,10 +814,10 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   Where the reservation cannot be made (`ulimit -v`, `vm.overcommit_memory=2`,
   a container memory limit, a small machine, a 32-bit build) the same call is
   `memory allocation of 4278208769 bytes failed` followed by `SIGABRT` — no
-  unwind, so ADR-0040 §2's containment cannot reach it and nothing can, in
+  unwind, so ADR-0046 §2's containment cannot reach it and nothing can, in
   process.
 
-  **Why baz does not guard it**, in one line each and at length in ADR-0040
+  **Why baz does not guard it**, in one line each and at length in ADR-0046
   §1: a header walk misses the real case (a large honest file with one corrupt
   inner length); a body walk is symphonia's parser rewritten for four
   containers; the day the two disagree, baz refuses a file that plays; WAV
@@ -1076,7 +834,7 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   the two versions and the unused-knob finding are the whole report.
 
 - **Symphonia still panics on a crafted MP4, and `playback_decode` is
-  therefore expected red on scheduled runs.** *(2026-08-10, ADR-0040 §4.)*
+  therefore expected red on scheduled runs.** *(2026-08-10, ADR-0046 §4.)*
   122 bytes whose `ftyp` atom declares a length of `u64::MAX` reach
   `symphonia-format-isomp4-0.5.5/src/atoms/mod.rs:449` and `attempt to add
   with overflow`:
@@ -1089,7 +847,7 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   (one line, `base64 -d`; it reproduces through `AudioSource::open` under any
   extension).
 
-  **baz survives it**: ADR-0040 §2's containment turns it into
+  **baz survives it**: ADR-0046 §2's containment turns it into
   `PlaybackError::DecoderPanicked` in any build with overflow checks, and in a
   release build the sum wraps and symphonia's own next check refuses the file
   as *"invalid ftyp data length"* — a wrong number rather than a dead thread.
@@ -1106,28 +864,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   *Needs the owner's hand:* the same upstream issue as the entry above, or its
   own — this is `symphonia-format-isomp4`, that one is `symphonia-metadata`
   and `symphonia-format-riff`.
-
-- ~~**The density cache still decodes one size for three steps.**~~ **Closed
-  2026-08-14 — it had already been taken, and this entry had gone stale.** `02`
-  §2.7 priced it (at `Dense` the LRU held 320² thumbnails for ~200 px tiles,
-  2.5× the pixels needed) and this entry said the density-aware decode size
-  *"stays deliberately untaken"*, on the argument that it would make the
-  cache's contents depend on the setting. Both halves were answered without
-  this line being updated: `app.rs` requests
-  `density.art_max_px().min(art::THUMB_PX)`, so Dense asks for 200 and
-  Spacious for 320; and the objection is handled by **retry rather than
-  invalidation** — a decode that completes too small after the step loosened is
-  re-queued for that one id (`ThumbJobs::retry`, which prepends rather than
-  replacing), so a step change costs the covers that are actually short of
-  pixels and not the cache.
-
-  Kept as a closed entry rather than deleted, because *why it was closable* is
-  the useful part: the reversal this line asked for was *"a measured
-  decode-latency or memory problem on a real large library at Dense"*, and
-  item 37 supplies the measurement it was waiting for — Dense is now the
-  **most** expensive density for resident art (336 tiles at 200 px = 51 MiB at
-  a 4K window) precisely because it hangs the most tiles, which is the opposite
-  of the arithmetic this entry was written against.
 
 - **A rare flake in `the_play_recorded_event_follows_the_line_into_the_file`**
   (`crates/baz-core/tests/history.rs:420`), **Windows only, observed once** —
@@ -1151,45 +887,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   `history.rs` builds its ledger in a `tempfile::tempdir()` unique per run, so
   no second process can reach it. The suspects above stand unchanged.
 
-- ~~**A rare flake in `a_rate_change_is_refused_by_the_bit_perfect_default`**
-  (`crates/baz-core/tests/playback.rs`).~~ **Closed 2026-08-17 — reproduced,
-  diagnosed, fixed, and the assertion is untouched.**
-
-  The guess recorded here was the 16-sample sink and producer/consumer
-  ordering. **Both were wrong**: `OfflineSink` is synchronous and drops
-  overflow, so it cannot race anything. What was right was the other half of
-  the guess — *a different error surfacing first under load* — and the load
-  that mattered was not CPU but **a second process**.
-
-  The fixtures live at fixed paths under `CARGO_TARGET_TMPDIR`, and the
-  `OnceLock` that builds them guards one process only. Two runs of the binary
-  at once — a workspace run beside a build agent, exactly the reported
-  condition — put one process's writer and another's decoder on the same WAV.
-  A WAV caught mid-write has a header and no `data` chunk, the prefetch thread
-  fails to decode track 1, and `produce` propagates that through `join()??`
-  **before** it ever reaches the rate-change check. The test then reports
-  `wrong refusal: decode error: unsupported feature: wav: missing data chunk`,
-  which looks nothing like a race and is one.
-
-  Starting eight copies of the binary together **reproduced it 2 runs in 8** —
-  the step that turned a year-old guess into a cause.
-
-  The fix is a one-step publish: every fixture is written under a name the
-  process owns and `rename`d into place, so a reader sees a whole file or the
-  previous whole file, never half of one. Applied to all four WAV writers, the
-  raw layout WAV, and both FLAC encoder branches (the ffmpeg one gained an
-  explicit `-f flac`, since the scratch name no longer carries the extension
-  it used to infer the muxer from — verified by hand against real ffmpeg).
-  Afterwards: **24/24 concurrent single-test runs green**, and four concurrent
-  copies of the full `playback` and `engine` suites, 496 test executions, all
-  green.
-
-  `tests/engine.rs` had the identical defect and had simply never fired; it
-  got the same treatment, plus a wrap around the ReplayGain fixtures so their
-  write-then-tag read-modify-write happens on the private name — atomic
-  publish alone would still have let one process tag another's already-tagged
-  file.
-
 - **The format list broadened, 2026-08-18** — the owner: *"ideally we support
   all common codecs/formats"*, with *"ensure cross-platform support"*, which
   together decide the method as well as the goal.
@@ -1201,7 +898,7 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   - **`.oga`** now scans. It is Ogg under its other spelling and was already
     fully decodable; only the extension was missing.
   - ~~`.aac`~~ — **added, then removed the same hour, and the removal is the
-    interesting part.** Raw ADTS needs `AdtsReader`, which ADR-0040 §2.5
+    interesting part.** Raw ADTS needs `AdtsReader`, which ADR-0046 §2.5
     deleted from baz's probe after a fuzz sweep produced 650 crash artifacts
     that were *all* it. Listing `.aac` would have put it back. The AAC
     *decoder* is untouched and every AAC inside an MP4 still plays;
@@ -1210,7 +907,7 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   - **The new parser was fuzzed before it was trusted**, because registering a
     reader adds a surface arbitrary bytes reach. Seven minutes seeded with a
     real AIFF found a panic in symphonia's `TimeBase::new` on a `COMM` chunk
-    declaring a **zero sample rate**. It is contained by ADR-0040 §2 exactly
+    declaring a **zero sample rate**. It is contained by ADR-0046 §2 exactly
     as the MP4 `ftyp` overflow is — §2 is the guard for the parsers baz *does*
     register, not a claim that none of them panics — and the 38-byte
     reproducer is pinned in `tests/hostile_media.rs`. Unlike the MP4 one it is
@@ -1313,71 +1010,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   reason — video/subtitle support, a codec only 0.6 has, or an upstream fix
   we need — rather than for its own sake.
 
-- ~~**A deleted *directory*'s tracks still linger in the index.**~~ **Closed
-  2026-08-14 by the Settings preview/confirm prune.** Removal landed with
-  **ADR-0010** (this entry
-  said ADR-0011 for two months; that is the volume ADR) and deleting a *file*
-  now clears its row on the next scan — but only under positive confirmation,
-  and one of the four gates is "the file's parent directory is present". So
-  `rm -rf ~/Music/Artist/Album` leaves eight rows behind, deliberately: from the
-  filesystem's side a deleted folder and a mount point that is not mounted right
-  now are the same `NotFound` for every path below, and wrongly wiping a present
-  listener's library is not a bug worth trading a cosmetic stale row for.
-  **The unavailable-root guarantee stands.** A completed root walk now
-  nominates missing descendants separately; unavailable, cancelled and
-  unreadable roots nominate nothing. Settings reveals every exact path before
-  `Prune index`, which reuses the reversible tombstone mechanism.
-
-  **What would settle it**, in preference order: ~~(1) a *user-initiated
-  prune*~~ — **the mechanism shipped (ADR-0042)**: `Library::forget_paths`
-  deletes exactly the rows a listener names, and keeps their first-seen in a
-  tombstone so that being wrong — the share was only unmounted — costs a rescan
-  and nothing else. That reversibility is the whole reason a listener-initiated
-  forget would be mechanically reversible. **The owner explicitly rejected
-  that control on 2026-08-10:** if someone wants a record removed, they delete
-  or move its files out of the held library; baz should prune the index. Do not
-  rebuild `Forget this record`. The wider *"these rows point at files I cannot
-  find; remove them?"* surface is the shipped exact Settings preview. (2)
-  remembered mount points, so "this directory is
-  gone" can be distinguished from "this directory's filesystem is not attached"
-  — **now the preferred route**, because automatic pruning needs that signal.
-  ~~(3) a per-row record of which root a track came from~~ —
-  **shipped (ADR-0022)**, and it did replace gate 2, but it does not touch this
-  case: a deleted album folder and an unmounted one are still the same
-  `NotFound` from below whichever root recorded the rows.
-
-- ~~**The index has no notion of which root a row came from.**~~ — **closed
-  (ADR-0022).** Schema v8 records the root on every row and adds a `roots`
-  table, and removal's second gate now reads that record instead of testing
-  `starts_with(root_being_scanned)` — which was wrong the moment two roots
-  could nest or a file could be reached from both. baz holds an ordered list of
-  folders (`config.toml`'s `music_dirs`, migrating a legacy `music_dir`
-  silently), each with its track count and last scan in the Settings place,
-  and an absent folder now prunes nothing from any root and does not fail the
-  pass. Pre-v8 rows are adopted at launch by the front end, which is the one
-  place that knows which folder they came from.
-
-  ~~**What remained was the rootless population.**~~ **Closed 2026-08-14:**
-  Settings now offers `Review unheld paths`, exposes every exact row behind the
-  existing count, and requires `Remove from index | Keep`. Confirmation uses
-  the same transactional removal and first-seen tombstones as folder removal;
-  files, playlists, history and the current run are untouched. A listener may
-  still add the folder back instead, which adopts and refreshes the rows.
-
-- ~~**Removing a music folder loses its tracks' `first_seen_ns`**~~ (ADR-0022
-  §4) — **closed (ADR-0042).** The tombstone this entry named was designed and
-  built: schema v9's `forgotten` table keeps the path and the first-seen of
-  every row a listener tells baz to stop holding, the rescan that finds the
-  files again spends it, and the memory is consumed by that and swept at open,
-  so it cannot accumulate. ADR-0022 §4's accepted price is withdrawn in place
-  and the Settings sentence says so. Proved through the product, driven by
-  presses, in `docs/design/impl/forget-and-remember/`: the ADDED wall before the
-  round trip and after it differ in **zero pixels**, against timestamps planted
-  four years in the past.
-
-  **What it does not repair**: a folder removed *before* v9. Nothing recorded
-  the fact, so there is nothing to restore — the same wall ADR-0019 §5 hit. The
-  fix is prospective and it is the last such loss.
 - ~~**Multichannel (>2ch) files are rejected**, not downmixed.~~ — **narrowed
   by ADR-0039.** 3.0, 4.0 (quadraphonic), 5.0 and 5.1 now play, folded with the
   ITU-R BS.775 matrix in `playback::downmix`, in WAV, FLAC, Vorbis and ALAC.
@@ -1475,16 +1107,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
 - **AAC has no gapless trim** (symphonia limitation) — documented per format in
   `playback/mod.rs` rather than papered over. (Vorbis, added later, *is*
   exactly trimmed: Ogg granule positions are sample counts.)
-- ~~**`config.rs` is a hand-rolled single-key TOML writer**~~ — **closed.**
-  ReplayGain's persisted setting took the configuration from one key to five,
-  which is the growth this entry was waiting for, so `config.rs` now reads and
-  writes with the `toml` crate. Three crates entered the lock file (`toml`,
-  `serde_spanned`, `toml_writer` — the parser and `serde` were already in the
-  graph), all on the existing licence allowlist. Reading stays defensive and
-  **per key**: a value baz cannot understand takes its own default and leaves
-  its neighbours alone, because a `#[derive(Deserialize)]` would fail the whole
-  document over a mistyped pre-amp and cost a listener their music folder.
-
 ## Asked for on 2026-08-20, not yet built
 
 - ~~**Installers for every platform, and an answer for updating.**~~
@@ -1505,30 +1127,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   2. **Signing is bought, not built.** Apple 99 USD/yr, Windows OV
      certificate ~200–400 USD/yr. Unsigned downloads warn on both platforms;
      the pipeline is shaped so that turning signing on is a secret and a flag.
-
-- ~~**The Flathub submission is blocked on network shares.**~~ **Fixed and
-  measured 2026-08-20, in a real sandbox**, which is the only place this
-  question has an answer. The Flatpak was built, installed and probed on the
-  owner's own machine.
-
-  Two grants were missing and only one of them is obvious.
-  `--filesystem=xdg-run/gvfs:ro` makes the desktop's mounts *visible*.
-  `--talk-name=org.gtk.vfs.*` makes them fully *readable*: without it,
-  traversal works and enumeration of a mount root does not, because gvfs
-  answers that one over D-Bus. Measured, inside the sandbox:
-
-  ```text
-  $ ls '…/smb-share:server=…,share=music'          → Input/output error
-  $ ls '…/smb-share:server=…,share=music/CDs/FLAC' → 65daysofstatic  ABBA  …
-  ```
-
-  A listener whose library root *is* the share would have added a folder baz
-  then reported as empty — the worst kind of failure, because nothing is
-  broken and nothing says so. With both grants the same path lists what it
-  lists outside the sandbox.
-
-  Read-only is now proven rather than promised: `touch` inside the share
-  answers *Read-only file system*.
 
 - ~~**Still unverified: the portal folder chooser inside the sandbox.**~~
   **Verified 2026-08-22, and it fails** — not at pick time, which is what this
@@ -1551,51 +1149,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   correct shape and it is *unproven*: it needs a human to click through a file
   chooser inside the sandbox, which no automated probe can do. Worth ten
   minutes before submission.
-
-- ~~**Crossfade.**~~ **Shipped 2026-08-22** — ADR-0044, built in the shape it
-  describes. The producer mixes the overlap, the front end says where a fade is
-  allowed, `bit-perfect` becomes conditional and says so, and an album's own
-  seam is still sample-for-sample exact with a fade configured
-  (`a_record_is_bit_exact_with_a_crossfade_configured`). The original entry and
-  its three questions follow.
-
-- **Crossfade.** *(The owner: "another backlog item: crossfade" … "enable
-  disable as a control and a setting for how long".)* So the surface is
-  settled: a switch and a duration, in Settings → Playback beside the gapless
-  and ReplayGain controls, because what it reads is the player.
-
-  **The engine half is the work.** baz's boundary policy today is
-  drain-and-restart at a track edge (`docs/BACKLOG.md`, "Skip and seek are
-  drain-and-restart"), and a crossfade is the opposite shape: two decoders
-  alive at once, their outputs summed, for the duration of the overlap. That
-  means the pump path grows a second source and a mix stage, and the questions
-  worth answering before any of it is written are:
-
-  **All three are answered now, in [ADR-0044](adr/0044-crossfade.md)**, which
-  is what this entry said had to happen before a line was written. The short
-  version, and the shape it settled on:
-
-  1. **A gapless boundary is not faded** — and the engine cannot know where one
-     is, because it plays a list of paths and *album* is a library fact it has
-     never had. So the **queue** carries `fade_into_next`, set by the front end
-     that built the run, which makes the setting mean *between records*.
-  2. **The equaliser needs no decision** (it is the listener's, after the sum).
-     **ReplayGain** does: the fade plays under the outgoing track's gain and
-     the producer pre-scales the incoming head by the ratio of the two tracks'
-     tags. Exact in track mode with tagged files, a no-op inside an album, and
-     inexact by a stated amount where the engine's resolved gain and the tags
-     disagree.
-  3. **A skip does not crossfade.** *Next* means now, and it falls out of the
-     architecture for free — a skip tears the session down, so there is no held
-     tail to mix.
-
-  And the shape that makes it affordable: **the producer mixes the overlap, not
-  the pump.** Every track after the anchor is already decoded whole before it
-  is pushed, so the tail can be held back and summed into the next head under
-  equal-power ramps where the samples already sit — the realtime path does not
-  change by a line. Two more findings are in the ADR: a fade never crosses a
-  rate change, and mixing is not bit-perfect, so the signal path has to say so
-  while a fade is configured.
 
 - **The rooms are flat, and the now-playing gradient is not.** *(The owner:
   "it does seem like our app is a bit flat in terms of colour: the now playing
@@ -1630,49 +1183,6 @@ accessibility and colour beyond the mirror tests; MPRIS conformance; and UI/UX.
   matters — *the app is the page* — decides things this repo has to be able to
   do before the page is written, and those are cheaper to build alongside the
   screenshots than to retrofit.
-
-## The pinned heading's ground, over weather — closed 2026-09-03
-
-**Decided and built as `WORK.md` item 107**, on the owner's third report: way
-(1) below, because it keeps the in-flow hand-over continuous where way (2)
-turns it into a jump of one band height. The band draws the ground's own
-layers at the window's rectangle, clipped to its strip; the measurement is in
-`docs/design/impl/2026-09-03-pinned-heading/`. Kept for the reasoning.
-
-**The band is opaque again wherever there is no moving picture** (`WORK.md`
-item 97), which is what the owner was looking at when he reported the colour
-for the second time. What is not settled is the case the 2026-08-23 change was
-made for, and it wants a decision rather than another constant.
-
-**Why no alpha can be right.** Away from Now playing the backdrop is stacked
-under every place (`over_field` is unconditional), so the collection's ground
-is `field + wall at FROST`. The pinned band is drawn inside the place, *over*
-the covers. To hide a cover it must be opaque; to match its neighbours it must
-be 40 % wall over the same picture. **The cover sits between the band and that
-picture**, so one alpha cannot do both, and every value is a trade between a
-ghosted sleeve and a visible rectangle.
-
-Two ways out, both real:
-
-1. **Draw the backdrop into the band's own strip.** The band stacks a clipped
-   copy of `views::now_playing::backdrop` at the same window coordinates, then
-   the same `FROST` wash, then the heading. It composites from the identical
-   two layers its neighbours do, so it cannot be the wrong colour, and it is
-   fully opaque to the covers because the field is. The cost is a second
-   backdrop instance redrawn per frame while a heading is pinned — bounded to
-   a `header_h` strip, but it is the visualiser's own cost paid twice, and it
-   needs the strip to sample the window's coordinates rather than its own.
-
-2. **Stop the covers reaching under the band.** With nothing beneath it the
-   band needs no ground at all and inherits the place's exactly. The scrollable
-   would reserve `header_h` at its top permanently — not on pinning, which is
-   the two-frame oscillation `views::shelf::view` already documents — and the
-   topmost run's in-flow heading would have to come out of the flow to avoid a
-   doubled gap. Cheaper per frame, more structural.
-
-**(1) is the smaller change and (2) is the better shape.** Neither is a
-guess-and-ship, and both change what a pinned heading *is*, which is why this
-is recorded rather than chosen.
 
 ## Findings of the 2026-09-02 interface pass, not built
 
@@ -2060,14 +1570,6 @@ on a machine with a full `libfdk_aac`; it skips loudly everywhere else.
   pixels**, and the audits that did look looked at the source. Whatever this
   entry becomes, the standing part is the harness: render, measure, compare
   against the declared number.
-- ~~**Light theme variant**~~ — **closed.** Reading Room now ships beside
-  Closing Time, with Stone and Plaster completing the four-room polarity
-  system; Settings also accepts validated local JSON themes.
-- ~~**No readout for the direct signal path.**~~ **Closed 2026-08-14.** The
-  bottom bar remains intentionally quiet for direct shared mode, while Now
-  Playing's optional local facts cycle reads the complete retained
-  `PlayerState::signal_path`: source/output rates, direct vs resampled and
-  shared vs exclusive. The Debug session log retains the detailed event too.
 - **No accessibility tree.** iced 0.14 still ships no AccessKit integration, so
   nothing baz draws is visible to a screen reader. Tooltips and 32 px hit
   targets remain what the toolkit allows, and the icon-only law (doc 10 §3.1)
@@ -2079,118 +1581,15 @@ on a machine with a full `libfdk_aac`; it skips loudly everywhere else.
   wraps any control in a stop so `focus_next` can find it. The transport,
   the app bar and the lane are all reachable by <kbd>Tab</kbd>; the
   collection is one steered region with the arrows inside it.
-- ~~**No settings surface at all**~~ — **shipped, and it is now the pattern.**
-  The rail holds a third panel: one heading, one sentence per section, the
-  controls, and a readout where the engine has something to say about the here
-  and now. ReplayGain is the first section; the next setting is another block
-  in the same scroll rather than a new surface. Why a rail panel rather than a
-  gear popover — the progressive-disclosure layer already exists, it cannot
-  cover the covers or the transport, and it inherits three dismissals iced 0.13
-  gives no primitive for — is argued in `panels.rs`.
 - **Settings that are not yet settable.** Playback, Library, Appearance, Vibe
   and Debug use one indexed scrolling form. The shared output device is now an
   honest next-launch picker. Still intentionally off-screen are exclusive-mode
   selection (`BAZ_OUTPUT` remains the expert route), boundary policy and any
   future enrichment toggles; none is implied by the shared-device control.
-- ~~**Music folders are typed, not picked.**~~ — **shipped** (ADR-0025). The
-  add-a-folder row now carries `Browse…`, the desktop's own picker through the
-  XDG portal (`rfd` 0.17, portal-only: one new crate on Linux, no gtk, deny
-  green). The text well stays beside it, load-bearing rather than legacy: a
-  dialog cannot name an unmounted share, and every act keeps a visible pointer
-  target when no portal service is running. ~~The first-run screen still asks
-  for a typed path only.~~ — **shipped** (doc 11 §5 P1): the first-run screen
-  now carries the same `Browse…` beside its field, checks the typed path on
-  the blocking pool, and takes a dropped folder where the toolkit delivers
-  drops (X11 only; winit 0.30's Wayland backend has none — recorded in
-  ADR-0025 §3's superseded clause).
-- ~~**Music folders cannot be reordered in the interface.**~~ **Closed
-  2026-08-14.** Each Settings root row now carries explicit Up/Down controls in
-  the existing word-control grammar. End moves are disabled, movement stands
-  down during a scan or removal confirmation, and an adjacent swap immediately
-  persists the ordered `music_dirs` list. It starts no work and touches no
-  files or indexed rows; the next scan consumes the new order. A drag handle
-  was unnecessary for a normally short, exact list with accessible steppers.
-- ~~**Panel hiding**~~ — **shipped.** The right-hand rail holds one panel at a
-  time (album, queue or settings), each carries a ✕, Escape closes what is
-  showing, `Q` toggles the queue, <kbd>Ctrl</kbd>+<kbd>,</kbd> the settings,
-  and <kbd>Ctrl</kbd>+<kbd>B</kbd> dismisses the rail and
-  brings back what it dismissed. The shelf reflows to the reclaimed width and
-  re-virtualizes at it. The state machine is `crates/baz/src/panels.rs` — pure,
-  iced-free and unit-tested, per ADR-0006 layer 1.
-  **Visibility is deliberately not persisted**: every panel is contents-driven
-  and none's contents survive a restart in a way that would make reopening it
-  useful (the album panel needs a selection, which is session state; the queue
-  lives in the engine process and is never re-sent at launch; the settings are
-  a place you go and then leave), so a remembered "open" would cost the shelf
-  340 px on every launch to display the words *Nothing queued*. That the
-  settings panel's *contents* are now persisted does not change this — full
-  argument in `panels.rs`.
 - **Layout flexibility beyond hiding** — panels can be dismissed, not moved,
   resized, or replaced. foobar-style layout editing is a later chapter by
   design (VISION pillar 6); a resizable rail is the plausible next step and
   wants the config-file question answered first.
-- ~~**The queue is a view, not a control.**~~ — **closed end to end.** The
-  engine half closed first (ADR-0014): `Command::JumpTo { position }` plays
-  the entry it names, and `Command::UpdateQueue { paths }` removes, reorders
-  and appends without stopping the music (an edit that misses the playing
-  track disturbs no delivered sample), with `Event::QueueChanged` carrying
-  the engine's re-derived playing row. The surface half followed piecewise
-  and finished with doc 09 §13 step 5: a row click jumps, the ✕ removes,
-  the ▲▼ steppers reorder (`queue_edit::shifted`, the cursor following its
-  track), and the `+` transfers toward the picker — the queue place and the
-  playlist page are one editor (09 §8.2). The drag shipped last, closing the
-  step (its own entry below).
-- ~~**The queue cannot be built from a record.**~~ — **closed by the
-  picker's Queue row** (doc 09 §8.1; ADR-0023's accepted amendment): `Add
-  to…` on the record's page, or a track row's `+`, then the picker's first
-  row — `UpdateQueue` with rows appended, the music undisturbed, two presses
-  inside W8's band-C budget. The dedicated `Queue album` control is
-  **withdrawn before being built** (a second control sending the picker
-  row's message — L8.6). Its one-press accelerators resolve to the picker's
-  Queue row as their on-screen control, and both shipped: **shift-click**
-  (doc 09 §13 step 7 — shift turns *open the record* into *queue the
-  record*, nothing sounding unasked) and **the context menu's `Queue` item**
-  (step 4 — the mirror layer's presses are the `+` then the picker's Queue
-  row, made for you).
-- ~~**Playlist reorder and add have no drag**~~ (ADR-0024 §6 layer 3,
-  deliberately last; resequenced by doc 11 P5) — **shipped**, as the
-  hand-built widget on the `groove.rs` precedent (`crates/baz/src/drag.rs`):
-  one investment paying all three surfaces — queue reorder, playlist
-  reorder, and drag-to-add onto the standing panel's rows. Press a row past
-  the 8 px threshold and an insertion line rides the boundaries; release
-  commits one whole-list `UpdateQueue` or one atomic file save; a drop on a
-  panel row appends to that file. Esc discards; `CursorLeft`/`Unfocused`
-  commit (the groove's capture lessons, inherited and pinned by tests). The
-  ▲▼ steppers, the `+` and the picker remain the visible routes — the drag
-  is sugar, exactly as the ADR ordered it. Captures at
-  `docs/design/impl/drag/`.
-- ~~**A missing playlist entry cannot be repaired in place.**~~ **Shipped
-  2026-08-17** — `docs/design/impl/locate-missing-entry/`. §3's surface, built
-  to its own terms: `crate::repair` proposes and cannot write; the candidates
-  are **filename** matches, not tag matches, because a missing entry's
-  `#EXTINF` came from whatever wrote the playlist and a tag match's failure
-  mode is a confident swap the listener cannot see; *"under a current root"*
-  needed no code, since the index holds exactly what the scanner walked; and
-  the order is shared path tail, so a remounted drive's true match leads
-  without the ordering claiming to know anything about likelihood.
-
-  The control is a magnifier in the slot a missing row leaves free — an entry
-  whose file has gone cannot be favourited, so the heart's place is spent on
-  the one act the row can offer. Its card is `crate::menu`'s float opened by a
-  **left** press, which makes `Target::LocatePlaylistEntry` the only target
-  outside the mirror layer; a test pins that rather than leaving it to be
-  rediscovered. The write goes through `edit_open`, so a repair inherits the
-  externally-edited re-read, the save and the undo step.
-
-  Driven end to end on a real X server against a playlist with a deliberately
-  dead path: one press on one candidate, `2 of 3 · 1 missing` becomes
-  `3 tracks · 4:48`, and exactly one line of the file changed.
-- ~~**The playlists folder is not shown in Settings → Library.**~~ **Closed
-  2026-08-14.** The exact listener-owned directory now stands beside the music
-  roots with `Open folder`. Linux uses the desktop portal with a correctly
-  percent-encoded file URI; macOS and Windows use their native file managers.
-  Failure enters the canonical health history, and the action never parses,
-  moves or edits a playlist.
 - **Where playlists sit in the information hierarchy** — **answered by the
   implicit-playlists study (design doc 09)**: one kind of list, one sounding
   and unnamed, one transfer gesture. Steps 1–7 of its §13 are shipped (the
@@ -2206,18 +1605,6 @@ on a machine with a full `libfdk_aac`; it skips loudly everywhere else.
   Wall membership, rail sorting and search-corpus membership
   for playlists stay deferred (ADR-0024 §A2); the sleeve (§A1) is the
   vocabulary any outcome keeps.
-- ~~**The settings steppers' marks do not ride the transport's hover tween.**~~
-  **Closed 2026-08-17** — `docs/design/impl/stepper-ink/`. The price this
-  entry quoted was the right one and slightly understated: six
-  `motion::Control` identities rather than two, because there are three
-  stepper rows, plus the two-line `mouse_area` every other icon button carries
-  and `Ink` threaded into `settings::view`. `theme::glyph_ink` — the whole
-  ladder with its 90 ms tween — already existed; the steppers were the last
-  icon button in the product still reading `glyph_opacity`, which is that
-  ladder with the pointer's part left out. **Six identities and not one**: a
-  shared identity would light all six marks whenever the pointer found any of
-  them. Measured on a real X server — mark peak 137 at rest, 232 under the
-  pointer, and the `−` beside the hovered `+` unmoved at 137.
 - **The strip's split regime never hosts a third line** (doc 10 §8, stated
   so a future proposal meets the reason): a tenant that does not fit the L9
   budget re-homes by subject (doc 07's L8) or displaces an argued
@@ -2225,63 +1612,6 @@ on a machine with a full `libfdk_aac`; it skips loudly everywhere else.
   Marquee lens's switcher form (ADR-0017 step 18) is likewise left to its
   own design: `WALL · MARQUEE` will be a state row in the state row's
   vocabulary, and nothing shipped pre-empts its keys.
-- ~~**No keyboard route out of the search field.**~~ **Fixed 2026-08-19.**
-  <kbd>Tab</kbd> is the route, and it is the third exception to the focus rule
-  after <kbd>F11</kbd> and <kbd>Esc</kbd>: it is the only key on the board
-  whose meaning is *leave here and go to the next thing*, so a field that kept
-  it would be a room with no door. See `crates/baz/src/focus.rs`.
-
-  The entry below it is kept, because the *reason* is still exactly right and
-  still describes every key that is not Tab: `text_input` captures what it is
-  given, and `crate::keys` honours that rather than second-guessing it.
-  Transport keys are bound (`crates/baz/src/keys.rs`) and remain the field's
-  while the caret is in it.
-  - ~~**<kbd>Esc</kbd> takes two presses to peel a query you are still
-    typing.**~~ **Fixed 2026-08-17** —
-    `docs/design/impl/escape-in-the-well/`. The claim that this needed "a
-    focus-aware shell (or a toolkit that reports focus synchronously)" was
-    **written against iced 0.13 and never revisited**: baz is on 0.14 and
-    `keys.rs` has read `iced::event::Status` into its own `Focus` for some
-    time. `Captured` *is* that synchronous report, and it says the one thing
-    needed — the caret is in the well. A captured <kbd>Esc</kbd> now binds to
-    `Message::EscapeInField`, which clears the query on the same press iced is
-    blurring on, and peels nothing else: a press the field has already spent
-    must not also take a layer out from under it, so an empty well gets the
-    blur alone rather than sending you home. Proven on a real X server, not
-    only in unit tests — one press, query gone, wall back, still on Library.
-  - **<kbd>Ctrl</kbd>+<kbd>B</kbd> still asks for nothing while the caret is
-    in the well**, and neither does any other chord. **This is the focus rule
-    working**, and `a_focused_text_field_swallows_every_binding` pins it.
-    Letting modified keys through is a real design change with a real risk of
-    taking <kbd>Ctrl</kbd>+<kbd>A</kbd>/<kbd>C</kbd>/<kbd>V</kbd>/<kbd>X</kbd>
-    off the field, so it is a decision to make rather than a defect to fix.
-    Both behaviours are captured in `docs/design/impl/search-in-lane/05`
-    and `06`.
-- ~~**No shortcut discovery in the interface.**~~ **Shipped 2026-08-18.**
-  <kbd>?</kbd> opens a card over whatever you were doing: four groups —
-  playing, going places, changing things, getting out — with the modifier
-  named for the platform, so a Mac listener reads `Cmd` and not a key they do
-  not have.
-
-  **It cannot name a key that does nothing.** Every row comes from one table
-  in `crate::keys`, and a test walks every row back through `binding_for`; a
-  second assertion fails if a row is added and not covered, so the test cannot
-  pass by ignoring the new one. A discovery surface is the documentation a
-  listener trusts immediately and blames themselves for.
-
-  **And it needed a visible control before it could ship**, which the keyboard
-  mirror rule caught rather than a reviewer: `?` alone would have been a card
-  about keys reachable only by the people who did not need it. Settings gains
-  `Show shortcuts`. The app bar was considered and refused — its lane is the
-  scarcest space in the product and a card read once does not earn a
-  permanent slot.
-
-  **What it cost, stated**: <kbd>Shift</kbd>+<kbd>/</kbd> used to be a third
-  spelling of *focus search*, and `?` used to be an ordinary query character.
-  Bare <kbd>/</kbd> still opens search, and once the well has focus the focus
-  rule hands it every key — so `?` types normally *inside* a query and only
-  *beginning* a search with one has changed.
-
 ## "Feels like treacle when I resize" — measured, not reproduced
 
 Reported 2026-08-09. **It is not caused by the hover options, the bar cover or
@@ -2448,6 +1778,10 @@ and a one-line default if it settles it.
 
 ## The strip demolition — four removals the owner asked for
 
+> Removals 1–3 and the cross-cutting map moved to
+> [`archive/backlog-2026-08-10-strip-demolition.md`](archive/backlog-2026-08-10-strip-demolition.md)
+> on 2026-12-14; removal 4 is still open and stays below.
+
 > **Three of the four shipped on 2026-08-10** (`feat/shuffle-and-all-songs`).
 > The map below is left as written, because it is what the work was scoped
 > from and its file:line references are the record of what the cost estimate
@@ -2513,90 +1847,6 @@ four source-scanning tests (`app.rs:5381`, `:5439`, `:5601`,
 than fail if the function is gone. Every edit below must land with its test
 rewritten in the same commit.
 
-### 1. `Pull` — self-contained, do it first
-
-Touches `app.rs` (message `:523`, arm `:1120`, `draw_pull` `:2741-2790`,
-`Shelf::pull` `:3589`, `struct Pull` `:3595-3626`, the Escape peel `:4008`),
-`keys.rs` (`Ctrl+R` at `:418`), `top_bar.rs:276-280`, `album.rs:299-345`
-(the `The pull · Last played 3 years ago` line), `shuffle.rs:190-314` (~125
-lines of pure code), `font.rs:519`. `baz-core`'s `History::pull_weight` and
-`PULL_NEVER_WEIGHT` become dead.
-
-It shares exactly one thing with shuffle — `shuffle::Pool::from_wall` — and
-owns no engine state, no persisted state, no queue: it sends **no command at
-all**, it navigates. Tests to rewrite: four in `shuffle.rs:639-732`,
-`app.rs:5381` (which also asserts the shuffle half — items 1 and 2 collide
-inside one test), `app.rs:5601` (the ordered Escape triple),
-`app.rs:5190`'s `CONTROLS: [_; 22]`.
-
-**It also closes doc 11 P9**, which is an open question addressed to the owner
-— *"`Pull`: explain it or rename it · present-to-owner"* — by answering it
-with removal. That verdict wants writing down, not just deleting.
-
-### 2. `Shuffle` as a playlist-level toggle — three real questions first
-
-**This turns an act into a mode**, and four places in the product are built on
-it being an act:
-
-- `docs/adr/0023-playback-model.md:73-74`: the engine's queue has *"no shuffle
-  flag, no repeat flag and no continuation policy"*, and `:193` keeps both as
-  *"front-end expressions over `SetQueue`/`UpdateQueue`"*.
-- **ADR-0024 §1 honesty clause 1 is the direct blocker** (`:115-116`): *"The
-  playlist a user edits is exactly what plays — entries, order, verbatim; **no
-  shuffle-on-play**, no dedup, no silent skipping."*
-- Doc 10 §3.2 refuses the crossed-arrows glyph *specifically* because it is
-  *"a mode toggle with a lit state"* and baz's shuffle *"is an act"*. Reversing
-  the semantics **un-blocks the glyph**; the two decisions are joined.
-- the product's *no invisible shuffle pools* is satisfiable today only
-  because the pool is the wall and the wall can mark itself — dimmed covers
-  plus rings (`shelf.rs:885-935`). **A playlist is not a wall**, and
-  `views/playlist.rs` has no equivalent marking, so the visibility mitigation
-  disappears with the surface.
-
-Three questions only the owner can answer:
-
-1. **What does toggling *off* restore?** Playing a playlist *copies* it and
-   decouples (ADR-0024 §1, `:108-111`); nothing keeps the pre-shuffle order.
-   Off would need either a re-read of the `.m3u8` (writing back into a
-   decoupled run) or a new `original_order` field on `QueueVm` — which is the
-   *"live context object that keeps acting after the gesture"* ADR-0023 §1
-   refuses at `:97-99`.
-2. **What is "currently playing a playlist"?** It is
-   `QueueVm.provenance: Option<String>` — and doc 09 `:620` calls provenance
-   *"a statement about **origin**, never a live link"*. A toggle keyed to it
-   makes it a live link.
-3. **How does the pool stay visible** on a surface that cannot dim covers?
-
-### 3. `Play all` → an implicit playlist — the vocabulary exists, the type does not
-
-Doc 09 §2 **already lists the wall as an implicit playlist** (`:130`): *"| The
-wall, in its arrangement | the group key and the filter | by arranging | no |
-the wall itself |"*, and `:148` states the model — *"baz has one kind of list.
-One of them is sounding and has no name; the rest are named and silent."*
-
-But **"implicit playlist" is design vocabulary, not a type**: `grep -rn
-"implicit playlist" crates/` returns one comment (`vm.rs:912`). There is no
-`Playlist` abstraction a non-file list can inhabit — `playlists.rs` is entirely
-folder-and-`.m3u8`-backed, and `Place::Playlist(u64)` hashes a *filename*
-because ADR-0024 §2 makes filename = name. ADR-0024 §1 defines a playlist as
-*"stored in a file that person owns"* (`:103`), so the implicit list is not one
-under the ADR's own definition; that sentence needs amending under the editing
-rule.
-
-Two traps:
-
-- **Giving the wall's run provenance** immediately makes the picker offer
-  *Add to "Everything"*, which has no file to write to (`menu.rs:662` pins the
-  coupling).
-- **The wall's order is not stored** — it is recomputed from `group_key` +
-  `query` every frame. An implicit list that is a *place* re-derives on every
-  visit; a *snapshot* is the silently-re-deriving pool problem in a new coat
-  (`shuffle.rs:86-89`).
-
-`Play all`'s scope rule must survive whatever shape it takes
-(the product's standing rule): *"its scope is exactly what the wall shows, in the
-wall's own order — playing what you cannot see is refused."*
-
 ### 4. The `Queue` door leaves the bar — ~~the ratchet's escape hatch does not quite fit~~
 
 > **Shipped, 2026-08-10** (doc 12 §12's M1 and M2), and the analysis below was
@@ -2650,88 +1900,6 @@ hand-enumerated tests are `place.rs:204`, `:226`, `:246` (the `showing` sum at
 `:291` counts members and asserts `== 1`), and `app.rs:5915`. And
 `views/queue.rs` already carries the playlist page's full edit set, so a
 "current playlist" place is mostly a header swap rather than a new list.
-
-### Cross-cutting
-
-If 1-3 all land, `top_bar.rs`'s `draws()` and `play_all()` disappear and
-`ACTS_W` 182 drops to zero — which removes the reason the strip's two-line
-split at 960 px exists (`theme.rs:6500-6517`, ADR-0026 §3's *"asserted in
-code"* budget). The Library strip would then hold: the well and its counts,
-five group keys, `Playlists`, the gear. **That is a smaller strip than any
-mockup in doc 10**, and it is worth drawing before it is built.
-
-Three *"every X is a press some control also makes"* tables need re-counting by
-hand: `app.rs:5190` (22), `menu.rs:586` (11), `menu.rs:609` (2). Two render
-harnesses (`impl/shuffle-and-pull/`, `impl/queue-parity/`) document surfaces
-that would no longer exist.
-
-## The window's own chrome
-
-**Shipped 2026-08-14** — ADR-0040. Baz now owns the window by default. The app
-bar is resident in every place; it moves, maximises, minimises and closes the
-window, opens the native system menu, and a six-logical-pixel inside-edge band
-provides all eight compositor resize directions through iced 0.14. Maximised
-windows yield that band to content. `BAZ_NATIVE_CHROME=1` restores platform
-decorations and hides Baz's window buttons for comparison and diagnostics.
-
-The following is the historical investigation that made the migration an
-informed decision:
-
-**Why the flip was a decision, re-verified against the then-pinned sources
-rather than inherited from this note's earlier draft:**
-
-- iced 0.13 exposes no edge-drag resize. The whole `window::Action` enum is
-  `iced_runtime-0.13.2/src/window.rs:24–161` and there is no resize-direction
-  variant anywhere in `iced_runtime`, `iced_winit`, `iced_core` or `iced`.
-- **And the platform does not cover for it.** winit's `set_decorate(false)`
-  calls `frame.set_hidden(true)`
-  (`winit-0.30.13/src/platform_impl/linux/wayland/window/state.rs:1000`), and
-  sctk-adwaita's hidden frame drops its decoration subsurfaces — after which
-  `click_point_moved` returns `None` before it inspects anything
-  (`sctk-adwaita-0.10.1/src/lib.rs:400,512`). So under CSD-off there are no
-  resize edges at all, on Wayland or X11, and no compositor fallback. What
-  survives on GNOME is `Super`+right-drag and the system menu's keyboard
-  `Resize`, which this bar's own right press reaches.
-
-**This note used to price the fix as a ~30-line fork of iced. That is now
-wrong, in the owner's favour: the change landed upstream.** iced **0.14.0**
-ships `window::drag_resize(id, Direction)`
-(`iced_runtime-0.14.0/src/window.rs:304`), `window::Direction`'s eight variants
-(`iced_core-0.14.0/src/window/direction.rs`) and the winit arm that services it
-(`iced_winit-0.14.0/src/lib.rs:1438`). **There is nothing to fork.** The
-standing question is now the upgrade, priced in ADR-0040's closing section:
-~130–170 edited lines across 12–14 files, all five hand-built `Widget` impls
-(`on_event` → `update`, capture moving onto `Shell`, `Overlay::is_over`
-deleted), `iced::application`'s boot inversion, wgpu 0.19 → 27 and cosmic-text
-0.12 → 0.15 in the graph, ~15–25 new Flatpak pins — and, on the credit side,
-**both RUSTSEC ignores in `deny.toml` become deletable** (cosmic-text 0.15
-completes the fontations migration they are explicitly waiting on) and the
-duplicate `lru` resolves. One recorded rationale also stops being true:
-`Cargo.toml` justifies `zbus 4` on `iced_core → dark-light` already linking it,
-and 0.14 drops `dark-light`.
-
-**Two things this note predicted that did not happen, recorded because the
-predictions were reasonable and wrong:**
-
-- *"the gear moves to the left"*, and with it *"the gear loses half its
-  licence"* — doc 10 §3.4's *"universal, **and top-right is its universal
-  position**"*. The gear did **not** move: ADR-0040 §2's scope-widens-rightward
-  pattern puts it in the top-right corner, so the licence survives intact and
-  the amendment this note anticipated is not needed.
-- *"the strip's width budget works out… net −78 px"*, computed against an
-  `ACTS_W` of 182 and a 960 seam. Both were stale by the time it was built:
-  `Play all` was the whole cluster by then and the gear left as well, so the
-  seam fell 824 → **680**, which is 144 rather than 78.
-
-**The drag region rule** stated here — *"every control in the strip keeps its
-own press, so dragging is what the gaps do, not what the bar does"* — is kept,
-and it is worth recording how it is delivered, because the obvious reading
-would have been wrong. It is **capture**, not a hole cut in the band: iced
-0.13's `mouse_area` runs its content's handler first and returns if the content
-took the press (`iced_widget-0.13.4/src/mouse_area.rs:211`), so the whole band
-is the handle and every button in it still takes its own press. A bar whose
-handle was only the literal gap would have left the window's name and the empty
-display-options slot dead, which on four of seven places is most of the band.
 
 ## The wall's hover options
 
@@ -2796,12 +1964,6 @@ The second half is a real, small piece of work and a real design question:
 
 ## Platform integration
 
-- ~~**No application icon.**~~ — **shipped on Linux and in the window.**
-  `packaging/icons/` holds the SVG master and the hicolor PNG ladder, the
-  desktop entry names it, the Flatpak and the Linux tarball install it, and
-  `app.rs` decodes the 64 px PNG into `window::Settings::icon` (Windows and
-  X11; winit supports per-window icons nowhere else).
-
 - **The application's own mark is not on the macOS app, and the Windows
   embedding has never been seen on Windows.** *(The owner, 2026-08-15: "we
   need to use our app icon on the executable. e.g. when opening the mac app it
@@ -2860,11 +2022,6 @@ The second half is a real, small piece of work and a real design question:
   feature (queue-a-path, plus a `%U`-aware `Exec=`) rather than a property, and
   advertising schemes we would refuse is the kind of small lie the honesty rule
   rules out.
-- ~~**MPRIS Previous is a documented no-op.**~~ **Closed.** The front end sends
-  `Command::Previous`; MPRIS serves the request and publishes
-  `CanGoPrevious` from `PlayerState::previous_enabled()`. It restarts past the
-  engine's three-second threshold, otherwise steps back, and restarts at the
-  head, matching the resident transport and media key.
 - **No MPRIS `TrackList` or `Playlists` interface** (`HasTrackList` is
   `false`). These let *another* application read and manipulate baz's queue
   from outside; almost nothing consumes them, and the owner's answer on
@@ -2908,15 +2065,6 @@ The second half is a real, small piece of work and a real design question:
 
 ## ReplayGain
 
-- ~~**No ReplayGain at all.**~~ — **closed for the reading half (ADR-0013).**
-  baz honours the `REPLAYGAIN_*` figures files already carry, in off / track /
-  album modes with a pre-amp and clipping prevention, applied through the same
-  gain stage as the volume and reported through the same `VolumePath`.
-  ~~The controls are unbuilt~~ — **also closed**: the settings panel carries
-  the modes, both pre-amps and clipping prevention, and a readout that renders
-  `applied_centidb` and explains the `source` (`no_tag` reads as a fact about
-  the file, `disabled` states no figure at all). It is remembered across
-  restarts in `config.toml`'s `[replaygain]` table.
 - ~~**No ReplayGain *scanning*.**~~ — **closed (ADR-0015).** baz computes the
   figures for files that carry none: an EBU R128 / BS.1770-4 gated integrated
   loudness meter (`baz_core::loudness`, validated against the EBU Tech 3341

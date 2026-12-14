@@ -4,7 +4,7 @@
 [ADR-0042](0042-what-baz-remembers.md) (2026-08-10)** — everything else in §4
 stands, and the amendment is marked in place · **replaces gate 2 of ADR-0010's
 removal policy** · closes `docs/BACKLOG.md`'s *"The index has no notion of which
-root a row came from"* · takes *watch folders* out of `VISION.md`'s bigger
+root a row came from"* (now in `docs/archive/backlog-closed-entries.md`) · takes *watch folders* out of `VISION.md`'s bigger
 chapters and answers it with a **no**
 
 ## Context

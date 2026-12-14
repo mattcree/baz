@@ -71,7 +71,7 @@
 //! `GridHold` used to live here: a tile click opened the album inspector, which
 //! took 340 px off the shelf and re-hung every sleeve *between the two presses
 //! of a double-click*, so the width in force was pinned for 400 ms while the
-//! gesture finished. ADR-0022 deleted the inspector, and with it the only thing
+//! gesture finished. ADR-0033 deleted the inspector, and with it the only thing
 //! in the product that could re-hang the wall in answer to a press — **the
 //! grid's width is a function of the window and nothing else now**. There is no
 //! reflow left to defer, so there is no hold, no `DOUBLE_CLICK` window and no
@@ -1759,7 +1759,7 @@ mod tests {
             previous = columns;
         }
         // The shipped window, and the wall with the index rail's lane off it —
-        // the two widths the collection is actually hung at (ADR-0022 left the
+        // the two widths the collection is actually hung at (ADR-0033 left the
         // wall's width a function of the window and the rail alone).
         assert_eq!(Grid::new(1280.0, Density::Balanced).columns, 4);
         assert_eq!(

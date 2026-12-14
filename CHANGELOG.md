@@ -967,7 +967,7 @@ a promise about the next commit.
   found, run on `push` through both `open_bytes` and a real file on disk under
   every scanned extension. The fuzz job is not a gate a tag passes through, so
   a reproducer that lives only in a corpus is not a gate at all
-  (ADR-0040 *a hostile file* §3).
+  (ADR-0046 *a hostile file* §3).
 - `an_mp3s_replay_gain_comes_off_its_id3v2_block` — the first test to drive an
   MP3's ID3v2 tags through the decoder, which nothing covered before and which
   the probe change below made load-bearing.
@@ -1080,7 +1080,7 @@ a promise about the next commit.
   `-malloc_limit_mb` goes to 6144, above the largest buffer a 32-bit length
   field can name, because Symphonia allocates metadata buffers from unchecked
   32-bit lengths in at least four places across two containers and that bound
-  is upstream's (ADR-0040 *a hostile file* §1, `docs/BACKLOG.md`). The loop now runs **every**
+  is upstream's (ADR-0046 *a hostile file* §1, `docs/BACKLOG.md`). The loop now runs **every**
   target and fails at the end with the list — a `run:` block is `bash -e`, so
   the first failure used to abort the step, which matters because
   `playback_decode` stays red on a Symphonia panic that no fix inside baz can
@@ -1143,7 +1143,7 @@ a promise about the next commit.
   file that reads today reads any differently.
   `a_malformed_year_frame_costs_the_year_and_nothing_else` builds the byte
   sequence from the ID3v2.3 specification and fails without the fix.
-  - **Not a regression from the format-registry change** (ADR-0040 §2.5),
+  - **Not a regression from the format-registry change** (ADR-0046 §2.5),
     which was the first suspect: the scanner reads tags with lofty and never
     touches Symphonia's probe. Both commits were built and run over the same
     folder, and both skip the same fourteen files with the same sentence.
@@ -1167,7 +1167,7 @@ a promise about the next commit.
   under **any** of baz's six audio extensions, because a probe identifies a
   stream by searching its bytes and the ADTS sync word is twelve bits.
   Answered twice: baz now probes for **only the formats it plays**, which
-  leaves the raw-ADTS demuxer out of the registry entirely (ADR-0040 §2.5),
+  leaves the raw-ADTS demuxer out of the registry entirely (ADR-0046 §2.5),
   and it contains an unwind out of a decoder at all three doors (`open`,
   `next_block`, `seek`), reporting it as `PlaybackError::DecoderPanicked`, so
   a hostile file that reaches a parser baz *does* use fails exactly where a
@@ -2674,7 +2674,7 @@ a promise about the next commit.
   measure — resolves against the body rather than the window, because a body
   that split against the window would split at the wrong moment the instant a
   column stood beside it.
-- **`Ctrl`+`B` returns.** Doc 07 §5.3 retired it when ADR-0022 left no sidebar;
+- **`Ctrl`+`B` returns.** Doc 07 §5.3 retired it when ADR-0033 left no sidebar;
   its subject is back and its meaning is unchanged, which is the only condition
   on which a retired reflex may be revived.
 - **`Place::is_home` is `Place::is_library`.** It always meant *the collection

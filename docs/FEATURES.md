@@ -192,7 +192,7 @@ symphonia's original disagree about where a block ends, baz refuses a file that
 plays. Real WAV files declare `0xFFFFFFFF` routinely. For a music player,
 refusing a good record is the worse failure. The full argument, the reproducers
 and the upstream fix that would close it are in
-[ADR-0040](adr/0040-a-hostile-file.md).
+[ADR-0046](adr/0046-a-hostile-file.md).
 
 ## How it is built
 

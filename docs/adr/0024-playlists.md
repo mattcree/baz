@@ -1,7 +1,7 @@
 # ADR-0024: Playlists — files the user owns, a page, and one summoned panel
 
 > **Interaction amendment (2026-08-12).** Saved-playlist collection tiles and
-> playable rows now join ADR-0022's product-wide content grammar: one click
+> playable rows now join ADR-0033's product-wide content grammar: one click
 > selects/highlights, double click plays or needle-drops. Queue rows use the
 > same selection state and double click to jump. The page's labelled `Play`,
 > edit/transfer controls, panel destination rows and context-menu verbs remain
@@ -298,7 +298,7 @@ no place can have:
 2. **Summoned, not resident** — opened by a labelled `Playlists` door in the
    Library strip, closed by `Esc` or the door; the wall keeps 100 % at rest.
 3. **It exists for simultaneity** — collecting is two-surface work (source
-   and destination on screen at once), the one job ADR-0022's model cannot
+   and destination on screen at once), the one job ADR-0033's model cannot
    express. It *receives*; it does not display a selection, which is what the
    dead column did and what places do better.
 4. **It overlays and never re-hangs the wall** — ADR-0016's verified float
