@@ -51,6 +51,16 @@ Every release is built from a tag by CI, gated on the full test suite — see
 
 ### Fixed
 
+- **AAC albums are gapless.** An AAC file says in its header where its music
+  starts and stops (the edit list), and baz now plays exactly that: the
+  ~23 ms of encoder warm-up at the head of every track is gone, and so is the
+  up-to-23 ms of padding at the tail that files from ffmpeg 9 and later carry. Two
+  tracks of an album now join with no gap, a track's length is its music's,
+  and seeking lands on the sample asked for. A file that does not declare its
+  warm-up that way, including HE-AAC, plays as before. The library lists
+  the same length the seek bar runs to; a track already in the library
+  catches up the next time it is rescanned. (ADR-0047.)
+
 - **An output that stops taking audio now fails the track, not baz.** A stream
   the operating system had already reported as broken went on being fed, and
   the progress bar advanced over silence with nothing said. The engine now
@@ -106,6 +116,15 @@ Every release is built from a tag by CI, gated on the full test suite — see
   RUSTSEC-2026-0274) is taken. baz's rings carry nothing whose drop can
   unwind, so it was not reachable, and a green advisory check is how the next
   real one gets noticed.
+
+- **The library's bundled SQLite is 3.54.1** (`rusqlite` 0.41,
+  RUSTSEC-2026-0459), which no longer returns stale memory when a database is
+  opened beside a `-wal` file of a different page size. The update check's
+  TLS stack (`rustls` 0.23.49, `rustls-webpki` 0.103.17, `webpki-roots`
+  1.0.12) takes six advisories, among them a handshake downgrade and two
+  distrusted roots. `tokio` (RUSTSEC-2026-0386) and `serde_json`
+  (RUSTSEC-2026-0649, -0650, -0659) take theirs, and seven yanked releases
+  are replaced. `trash` 5.4 drops the unmaintained `chrono` for `jiff`.
 
 ### Development
 

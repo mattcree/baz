@@ -148,10 +148,13 @@ reaches the table above: the first one, which hands the caret to the field.
 The README's [Known limitations](../README.md#known-limitations) carries the
 ones a listener meets. These are the rest, kept because they are real.
 
-- **AAC has no gapless trim.** MP3, Vorbis, FLAC, WAV and ALAC are all trimmed;
-  AAC in MP4 is not, because symphonia's MP4 reader consults neither the edit
-  list nor `iTunSMPB`. An AAC album carries about 23 ms of encoder priming at
-  each track boundary.
+- **An AAC file that does not declare its priming in an edit list is not
+  trimmed.** AAC plays gaplessly by the file's own edit list (ADR-0047), which
+  is how every current encoder declares its delay. Three kinds of file do not
+  get the trim and play exactly as they always did, about 23 ms of encoder
+  priming at each track boundary: one that declares its delay only in iTunes'
+  `iTunSMPB` tag, an HE-AAC file (the decoder runs at half the rate the edit
+  list is written in), and a fragmented MP4.
 - **Multichannel AAC does not decode at all** — upstream refuses the stream
   before a frame exists. 7.1 and 6.1 are refused in any format.
 - **A folded 5.1 file plays 7.66 dB quieter than a stereo master** until you

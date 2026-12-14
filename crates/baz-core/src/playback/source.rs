@@ -50,23 +50,29 @@
 //!   and `n_frames` is the exact post-trim length. Verified against
 //!   synthesized ground truth in `tests/playback.rs`: an encode of an
 //!   N-frame WAV decodes to exactly N frames.
-//! - **ALAC in MP4**: nothing to trim. `n_frames` (the `mdhd` media
-//!   duration) is the exact stream length and the codec is lossless, so
-//!   decode is bit-exact and the cap below is a no-op.
-//! - **AAC in MP4**: Symphonia's ISO-MP4 reader is *not* gapless-capable and
-//!   ignores `enable_gapless`. It applies neither the edit list nor
-//!   `iTunSMPB`, so the encoder's priming frames arrive as ordinary audio;
-//!   `n_frames` counts them. Measured excess over the source: 1024 frames
-//!   (23.2 ms at 44.1 kHz) with ffmpeg's native AAC encoder. See
-//!   [`crate::playback`] for the full statement and the tests that pin it.
+//! - **MP4 (AAC and ALAC)**: Symphonia's ISO-MP4 reader is *not*
+//!   gapless-capable and ignores `enable_gapless`: it parses the track's edit
+//!   list (`elst`) and never applies it, so the encoder's priming would
+//!   arrive as audio and `n_frames` (the `mdhd` media duration) would count
+//!   it — and, from ffmpeg 9 on, the padding after the music too. **baz
+//!   reads the edit list itself** ([`super::edit_list`], ADR-0047) before the
+//!   probe: when the file declares one usable edit, the walk read the same
+//!   `mdhd` Symphonia did, and the decoder runs at the container's rate, the
+//!   edit's `lead` is discarded from the head and emission is capped at its
+//!   `end`. Measured: AAC decodes to exactly the source's frame count, and
+//!   to ffmpeg's own decode of the same file within float rounding. ALAC
+//!   declares an edit with no priming, so for it the trim changes nothing
+//!   and decode stays bit-exact. A file with no usable edit — or an HE-AAC
+//!   file, whose decoder runs at half the container's rate (below) — plays
+//!   exactly as it did before edits were read: the whole media.
 //!
 //! Because the reader/decoder pair already applies the trim when gapless is
 //! enabled, this module must **not** apply `codec_params.delay` again (MP3
 //! and Ogg both set it even though their packets arrive pre-trimmed;
-//! re-applying it would double-trim). The only trim-related job left here is
-//! capping emission at `n_frames`, which is a no-op for well-formed files and
-//! stops overrun on streams that decode to more frames than their header
-//! declared.
+//! re-applying it would double-trim). The trim-related jobs left here are
+//! the MP4 edit above and capping emission at `n_frames`, which is a no-op
+//! for well-formed files and stops overrun on streams that decode to more
+//! frames than their header declared.
 //!
 //! # What MP4 does not declare
 //!
@@ -99,7 +105,13 @@
 //!
 //! [`AudioSource::seek`] is sample-accurate for every format but Vorbis (see
 //! the note at the end of this section) and shares the trim timeline
-//! above. `FormatReader::seek` in [`SeekMode::Accurate`] positions the reader
+//! above. An edited MP4 seeks by timestamp in its own media timeline and
+//! **pre-rolls by the declared priming**: the reader is sent `lead` frames
+//! before the music asked for, and those frames are discarded, because the
+//! decoder restarts cold and the priming is exactly the warm-up the encoder
+//! declared a cold decoder needs. AAC-LC carries nothing between frames but
+//! the overlap that warm-up rebuilds, so an AAC seek is sample-exact against
+//! the unseeked decode (`seek_into_aac_m4a_lands_on_the_music_near_the_head_and_the_tail`). `FormatReader::seek` in [`SeekMode::Accurate`] positions the reader
 //! at a *packet boundary at or before* the requested frame and reports both
 //! numbers (`required_ts`, `actual_ts`); every enabled format agrees on
 //! that contract, and for MP3 both are already delay-shifted so the seek
@@ -146,6 +158,7 @@ use symphonia::default::formats::{
 use symphonia_metadata::id3v2::Id3v2Reader;
 
 use super::downmix::Downmix;
+use super::edit_list::{self, Trim};
 use super::{CHANNELS, PlaybackError};
 use crate::replaygain::{ReplayGainReader, ReplayGainTags, field_of_key};
 
@@ -323,13 +336,20 @@ pub struct AudioSource {
     /// Frames received from the decoder so far (post Symphonia's own gapless
     /// trim — see the module docs).
     frames_seen: u64,
-    /// Emission cap: `codec_params.n_frames` if the header declares it. With
-    /// gapless enabled this is the post-trim count for MP3 and the exact
-    /// stream length for WAV/FLAC/ALAC; for AAC in MP4 it is the container's
-    /// media duration, which counts the untrimmed encoder delay (module
-    /// docs). In every case it is the count this source will actually emit,
-    /// which is what makes it usable as a duration.
+    /// Emission cap, as an absolute position in the decoder's output:
+    /// `codec_params.n_frames` if the header declares it, or the end of the
+    /// MP4 edit when [`Self::trim`] is set. With gapless enabled this is the
+    /// post-trim count for MP3 and the exact stream length for WAV/FLAC; for
+    /// an edited MP4 it is where the music ends and the padding begins
+    /// (module docs). Less [`Self::lead`], it is the count this source will
+    /// actually emit, which is what makes it usable as a duration.
     emit_cap: Option<u64>,
+    /// The MP4 edit this source plays by, when the file declares a usable one
+    /// and the decoder runs at the container's rate (module docs): its
+    /// `lead` frames of encoder priming are discarded from the head, and
+    /// [`Self::emit_cap`] is its `end`. `None` for every other source, which
+    /// therefore decodes exactly as it did before edits were read.
+    trim: Option<Trim>,
     /// Frames still to be discarded from the front of the decoder's output
     /// after a [`Self::seek`] (module docs). Zero on the un-seeked path, so
     /// steady-state decoding is byte-for-byte what it always was.
@@ -389,9 +409,19 @@ impl AudioSource {
     /// — the format probe, the demuxer's own metadata parsing, the codec
     /// registry and (for MP4) the first decoded packet — is inside here.
     fn probe_media_source(
-        source: Box<dyn MediaSource>,
+        mut source: Box<dyn MediaSource>,
         hint: &Hint,
     ) -> Result<Self, PlaybackError> {
+        // The MP4 edit list, which Symphonia's reader parses and never
+        // applies (module docs, ADR-0047). Read first because the stream is
+        // the demuxer's once it is wrapped; `read` puts the position back.
+        // An unseekable source, or anything but an MP4, reads as `None` and
+        // costs one 8-byte header read.
+        let edits = if source.is_seekable() {
+            edit_list::read(&mut *source)?
+        } else {
+            None
+        };
         let mss = MediaSourceStream::new(source, MediaSourceStreamOptions::default());
         // `enable_gapless` makes gapless-capable readers (MP3) shift packet
         // timestamps and stamp per-packet trim counts, which the decoder
@@ -439,6 +469,18 @@ impl AudioSource {
         let track_id = track.id;
         let params = &track.codec_params;
         let sample_rate = params.sample_rate.ok_or(PlaybackError::UnknownSampleRate)?;
+        // The edit applies only where this walk and Symphonia read the same
+        // media header for the same track, and where the header's units are
+        // the stream's frames (module docs). Symphonia lists MP4 tracks in
+        // `moov` order, which is the order the walk records them in.
+        let trim = edits.as_ref().and_then(|edits| {
+            let index = format.tracks().iter().position(|t| t.id == track_id)?;
+            let time_base = params.time_base?;
+            if time_base.numer != 1 || time_base.denom != sample_rate {
+                return None;
+            }
+            edits.trim(index, time_base.denom, params.n_frames?)
+        });
         if sample_rate == 0 || sample_rate > super::MAX_SAMPLE_RATE {
             return Err(PlaybackError::UnsupportedSampleRate { rate: sample_rate });
         }
@@ -478,6 +520,7 @@ impl AudioSource {
             block: Vec::new(),
             frames_seen: 0,
             emit_cap,
+            trim: None,
             skip_frames: 0,
             bits_per_sample,
             replay_gain,
@@ -489,6 +532,19 @@ impl AudioSource {
             source.adopt_decoder_rate(probe.rate, sample_rate);
             probe.channels
         };
+        // The edit is in the container's frames. A decoder at another rate
+        // (HE-AAC's core, module docs) is not in those frames, so the file
+        // plays as it would without an edit list. Otherwise the priming is
+        // the first thing skipped — through the same discard a seek's
+        // residue takes, which already handles the frames the probe above
+        // left pending — and the music's end becomes the cap.
+        if let Some(trim) = trim
+            && source.sample_rate == sample_rate
+        {
+            source.trim = Some(trim);
+            source.skip_frames = trim.lead;
+            source.emit_cap = Some(trim.end);
+        }
         let channels = layout.count();
         if channels == 0 {
             return Err(PlaybackError::UnsupportedChannelCount { channels });
@@ -629,13 +685,14 @@ impl AudioSource {
 
     /// Total frames the container declares for this stream, post gapless
     /// trim; `None` when the header declares no length (an MP3 without a
-    /// Xing/Info header). This is the same number that caps emission, so it
-    /// is exactly the length [`Self::next_block`] will yield — including for
-    /// AAC in MP4, where "what the file plays" is a little longer than "what
-    /// was encoded" because the delay is not trimmed (module docs).
+    /// Xing/Info header). This is the emission cap less the MP4 edit's
+    /// priming, so it is exactly the length [`Self::next_block`] will yield —
+    /// for an edited AAC file, the music's length and not the media's (module
+    /// docs).
     #[must_use]
     pub fn total_frames(&self) -> Option<u64> {
-        self.emit_cap
+        let lead = self.trim.map_or(0, |trim| trim.lead);
+        self.emit_cap.map(|cap| cap.saturating_sub(lead))
     }
 
     /// Declared playing time in whole milliseconds, when [`Self::total_frames`]
@@ -643,7 +700,7 @@ impl AudioSource {
     /// closest to its true length, never systematically short.
     #[must_use]
     pub fn duration_ms(&self) -> Option<u64> {
-        self.emit_cap
+        self.total_frames()
             .map(|frames| frames_to_ms(frames, self.sample_rate))
     }
 
@@ -676,7 +733,7 @@ impl AudioSource {
     /// The body of [`Self::seek`], which wraps this in [`contain_panics`].
     fn seek_inner(&mut self, position_ms: u64) -> Result<(), PlaybackError> {
         let target = ms_to_frames(position_ms, self.sample_rate);
-        if let Some(total) = self.emit_cap
+        if let Some(total) = self.total_frames()
             && target >= total
         {
             return Err(PlaybackError::SeekPastEnd {
@@ -684,13 +741,31 @@ impl AudioSource {
                 track_ms: self.duration_ms(),
             });
         }
-        let seeked = match self.format.seek(
-            SeekMode::Accurate,
-            SeekTo::Time {
-                time: Time::from(ms_to_secs(position_ms)),
-                track_id: Some(self.track_id),
-            },
-        ) {
+        // An edited MP4 seeks in its own media timeline, where the music at
+        // `target` sits `lead` frames further in. The reader is sent `lead`
+        // frames *earlier* than that — to `target` itself — and everything
+        // up to the music is discarded: the decoder restarts cold after a
+        // seek, and the priming the encoder declared is, by definition, the
+        // warm-up a cold decoder needs before its output is the music. A
+        // seek to 0 therefore decodes exactly what an unseeked open does.
+        // `wanted` cannot overflow: `target < end - lead` was checked above.
+        let (to, wanted) = match self.trim {
+            Some(trim) => (
+                SeekTo::TimeStamp {
+                    ts: target,
+                    track_id: self.track_id,
+                },
+                Some(target + trim.lead),
+            ),
+            None => (
+                SeekTo::Time {
+                    time: Time::from(ms_to_secs(position_ms)),
+                    track_id: Some(self.track_id),
+                },
+                None,
+            ),
+        };
+        let seeked = match self.format.seek(SeekMode::Accurate, to) {
             Ok(seeked) => seeked,
             Err(SymphoniaError::SeekError(SeekErrorKind::OutOfRange)) => {
                 // A reader that range-checks more strictly than our declared
@@ -708,7 +783,8 @@ impl AudioSource {
         self.decoder.reset();
         self.pending_frames = 0;
         self.frames_seen = seeked.actual_ts;
-        self.skip_frames = seeked.required_ts.saturating_sub(seeked.actual_ts);
+        let wanted = wanted.unwrap_or(seeked.required_ts);
+        self.skip_frames = wanted.saturating_sub(seeked.actual_ts);
         Ok(())
     }
 

@@ -19,7 +19,7 @@
 //! probe by *content* for this target to reach it at all. That MP3 and MP4
 //! bytes do is asserted, not assumed, by `mp3_decoded_length_is_exact`,
 //! `alac_m4a_is_lossless_and_length_exact` and
-//! `aac_m4a_delay_is_untrimmed_and_measured` in
+//! `aac_m4a_plays_exactly_the_music_its_edit_list_declares` in
 //! crates/baz-core/tests/playback.rs, each of which drives a real encoded
 //! file through this same hint-less path.
 #![no_main]

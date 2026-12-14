@@ -59,3 +59,10 @@ path = "fuzz_targets/playlist_m3u.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "mp4_edit_list"
+path = "fuzz_targets/mp4_edit_list.rs"
+test = false
+doc = false
+bench = false

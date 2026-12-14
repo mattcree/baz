@@ -444,7 +444,7 @@ libFuzzer even though baz contains it in normal builds (ADR-0046), so `gate`
 failed and the artifact matrix never started.
 
 The trigger policy is now explicit. Weekly CI and a direct manual dispatch of
-the **CI** workflow run all six discovery fuzz targets. A PR, push, release dry
+the **CI** workflow run all seven discovery fuzz targets. A PR, push, release dry
 run, and tag use the ordinary gate; every hostile input fuzzing has already
 found is a permanent test in `crates/baz-core/tests/hostile_media.rs`. Thus a
 dry run and a tag have the same pre-build gate, while fuzzing continues to look

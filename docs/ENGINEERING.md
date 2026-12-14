@@ -25,7 +25,7 @@
 - **Reference-encoder audio tests**: synthesized ground truth (a known sine) is encoded by the reference encoders — `flac`, and ffmpeg's LAME, Vorbis, Opus, AAC and ALAC — and baz's decode is compared sample by sample against the signal that went in. Bit-exactness is asserted for the lossless codecs; the lossy tolerances are derived from the encoder's own measured error against the ideal signal and written down beside the test. CI installs the encoders on all three runners; a fixture a given ffmpeg cannot produce (HE-AAC without a full `libfdk_aac`) skips its one test, loudly.
 - **Gapless boundary tests**: synthesized signals (continuous sine split across two files) played through the engine; assert sample-level continuity — no gap, no overlap, no discontinuity — per codec. A boundary that also changes sample rate is covered by the rate-change tests, which assert wall-clock-true elapsed time rather than sample continuity.
 - **Loudness/ReplayGain**: validated against the EBU Tech 3341 compliance signals, generated from the specification's own description at the specification's own tolerance.
-- **Fuzzing** (`cargo-fuzz`): every byte-facing parser in `baz-core` — play-history lines, M3U playlists, ReplayGain tags, filename inference, the command protocol, and the decoder wrapper — has a fuzz target with a committed seed corpus; the six run weekly on a schedule and on demand. The interface's theme-JSON and `config.toml` readers do not yet have targets. Media parsers process hostile input; the inputs fuzzing has found live in `tests/hostile_media.rs`, which every gate runs.
+- **Fuzzing** (`cargo-fuzz`): every byte-facing parser in `baz-core` — play-history lines, M3U playlists, ReplayGain tags, filename inference, the command protocol, the decoder wrapper, and baz's own MP4 edit-list reader — has a fuzz target with a committed seed corpus; the seven run weekly on a schedule and on demand. The interface's theme-JSON and `config.toml` readers do not yet have targets. Media parsers process hostile input; the inputs fuzzing has found live in `tests/hostile_media.rs`, which every gate runs.
 - **Benchmarks** (`criterion`): scan throughput and search latency have benches in `baz-core`. They are run by hand; CI does not yet compare them, so a regression needs a developer to notice.
 - **Coverage** (`cargo-llvm-cov`): an 80 % line floor gates `baz-core` on every push; the workspace-wide figure is reported as an artifact, not gated, because GUI code needs a display to execute.
 
@@ -42,7 +42,7 @@ Every push and PR runs:
 7. Coverage, with the `baz-core` floor gated
 8. Packaging metadata checks (desktop file, AppStream, Flatpak manifest pin)
 
-Steps 1, 2 and 4–8 run on Linux only; the test matrix is where the three platforms are exercised. The weekly schedule runs the six fuzz targets. Releases are built from CI only, with this whole suite as a hard dependency — no artifacts from developer machines.
+Steps 1, 2 and 4–8 run on Linux only; the test matrix is where the three platforms are exercised. The weekly schedule runs the seven fuzz targets. Releases are built from CI only, with this whole suite as a hard dependency — no artifacts from developer machines.
 
 **The pipeline is installed before the first feature lands.** A green, meaningful CI on an empty workspace is milestone zero.
 
